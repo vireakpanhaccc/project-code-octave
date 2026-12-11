@@ -89,7 +89,7 @@
     <p id="score"></p>
     <p>Open Logic Pro (or GarageBand) and make an empty project. Then find each area:</p>
     <ul class="checks" id="logic-list"></ul>
-    <p class="small muted">The key commands are Logic’s defaults. BandLab’s Studio has the same areas in a phone-sized layout.</p>
+    <p class="small muted">Menus and keys are from Apple’s guide for Logic Pro 13; older versions name some things differently. BandLab’s Studio has the same areas in a phone-sized layout.</p>
   </section>
 
   <section class="module" id="tasks"></section>
@@ -105,18 +105,18 @@
   L.header(0, 'Your studio');
 
   var AREAS = {
-    tracks: { name: 'Tracks', what: 'One row per instrument or voice. Add and name tracks here, mute (M) or solo (S) one, and arm it (R) to record.', logic: 'Track headers, on the left of the main window. Add one with the + button.' },
-    timeline: { name: 'Timeline', what: 'Time runs left to right in bars. Each block is a region (a clip). Drag to move it, copy it to repeat it, cut it to arrange the song.', logic: 'The Tracks area, the big middle of the window.' },
-    mixer: { name: 'Mixer', what: 'One channel strip per track: a volume fader, a pan knob and slots for effects like EQ, compression and reverb.', logic: 'Press X to open the Mixer.' },
-    library: { name: 'Library', what: 'Sounds to drag in: instruments, presets, drum kits and ready-made loops.', logic: 'Press Y for the Library (sounds). Press O for the Loop Browser.' },
-    editor: { name: 'Editor', what: 'A close-up of one region: fix single notes in the piano roll, or trim and tidy an audio recording.', logic: 'Press P for the Piano Roll, or double-click a region.' }
+    tracks: { name: 'Tracks', what: 'One row per instrument or voice. Add and name tracks here, mute (M) or solo (S) one, and arm it (R) to record.', logic: 'Track headers, on the left of the Tracks area. Add tracks with Track > New Tracks.' },
+    timeline: { name: 'Timeline', what: 'Time runs left to right in bars. Each block is a region (a clip). Drag to move it, copy it to repeat it, cut it to arrange the song.', logic: 'The workspace of the Tracks area, the big middle of the window, where regions sit on track lanes.' },
+    mixer: { name: 'Mixer', what: 'One channel strip per track: a volume fader, a pan knob and slots for effects like EQ, compression and reverb.', logic: 'Click the Mixer button in the control bar, or press X.' },
+    library: { name: 'Library', what: 'Sounds to drag in: instruments, presets, drum kits and ready-made loops.', logic: 'Logic calls it the Browser: click the Browser button in the control bar, or press B. Patches, loops and one-shots are all there.' },
+    editor: { name: 'Editor', what: 'A close-up of one region: fix single notes in the piano roll, or trim and tidy an audio recording.', logic: 'Double-click a MIDI region to open the Piano Roll, or click the Editors button in the control bar.' }
   };
   var ORDER = ['tracks', 'timeline', 'mixer', 'library', 'editor'];
   var QUIZ = [
     ['Where do you add a new instrument, or arm a track to record?', 'tracks', 'Tracks: each row is an instrument or voice, with its record (R) button.'],
     ['Where do you move the chorus to start 8 bars later?', 'timeline', 'Timeline: drag the chorus regions to the right.'],
     ['Where do you make the drums quieter than the vocal?', 'mixer', 'Mixer: pull the drum fader down.'],
-    ['Where do you find a new piano sound or a drum loop?', 'library', 'Library: browse sounds and loops, then drag one in.'],
+    ['Where do you find a new piano sound or a drum loop?', 'library', 'Library (the Browser in Logic): browse sounds and loops, then drag one in.'],
     ['Where do you fix one wrong note in a melody?', 'editor', 'Editor: open the region in the piano roll and move that note.'],
     ['Where do you copy a 4-bar loop to fill 60 seconds?', 'timeline', 'Timeline: copy the region and paste it along the bars.'],
     ['Where do you pan the guitar to the left?', 'mixer', 'Mixer: turn the pan knob on the guitar’s channel strip.'],

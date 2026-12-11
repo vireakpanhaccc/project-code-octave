@@ -6,8 +6,8 @@
 // requires: the stage that must be cleared first (null = open from the start).
 // branch: which skill fader the stage moves (Ear, Write, Produce, Mix, Business).
 // phase: the build phase that adds the stage's Learn page (see PHASES.md).
-// Links checked on 2026-12-11. Apple's Logic guide and BandLab's help centre block
-// automated checks, so those two were not verified.
+// Links checked on 2026-12-11. Logic steps follow Apple's Logic Pro 13 User Guide (PDF, read
+// 2026-12-11). BandLab's help centre blocks automated checks, so its link was not verified.
 
 window.OCTAVE_REPO = "https://github.com/vireakpanhaccc/project-code-octave";
 
@@ -22,9 +22,10 @@ window.OCTAVE_STAGES = [
     phase: 1,
     skills: ["The five areas every music app has", "A Logic project from scratch", "Sketching ideas in BandLab", "Safe listening levels and saving versions"],
     resources: [
-      { label: "Logic Pro User Guide (Apple)", url: "https://support.apple.com/guide/logicpro/welcome/mac" },
+      { label: "Logic Pro User Guide (Apple, Logic Pro 13)", url: "https://support.apple.com/guide/logicpro/welcome/mac" },
       { label: "BandLab Help Center", url: "https://help.bandlab.com/" },
-      { label: "Learning Music (Ableton, free, interactive)", url: "https://learningmusic.ableton.com/" }
+      { label: "Learning Music (Ableton, free, interactive)", url: "https://learningmusic.ableton.com/" },
+      { label: "Safe listening (World Health Organization)", url: "https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening" }
     ],
     learn: {
       title: "Every studio has five areas",
@@ -36,7 +37,7 @@ window.OCTAVE_STAGES = [
       title: "Set up your studio",
       desc: "One Logic project and one BandLab sketch, joined up.",
       tasks: ["Make a Logic project with a drum track, an instrument track and an audio track", "Sketch a 30-second idea in BandLab on your phone", "Bring the sketch into Logic and export (bounce) a file"],
-      logic: ["File › New, then choose Software Instrument for the first track", "Add a Drummer or drum track and an audio track with the + button", "Set the tempo in the LCD at the top, then save the project with a clear name and date", "File › Bounce › Project or Section to export an audio file"],
+      logic: ["File › New (Shift-Command-N), then choose Software Instrument in the New Tracks dialog", "Track › New Tracks to add a Drummer (a Session Player) and an audio track", "Set the tempo in the Tempo field of the LCD at the top, then save the project with a clear name and date", "File › Bounce › Project or Section to export an audio file"],
       bandlab: ["Open Studio, start a new project and record a voice or instrument idea", "Keep it short: one melody, beat or chord loop", "Export it (or share the project) and import the audio into Logic"]
     },
     boss: { name: "The Blank Session", check: "An exported audio file from your first Logic project" }
@@ -98,7 +99,7 @@ window.OCTAVE_STAGES = [
       title: "Reference ears",
       desc: "Listen like a producer to songs you love.",
       tasks: ["Pick 3 reference songs in your genre", "For each, write the tempo, the sections and every instrument you hear", "Mark one moment per song where the energy changes, and why"],
-      logic: ["Import a reference into a spare track and loop a section", "Tap the tempo in the LCD to check the BPM"],
+      logic: ["Import a reference into a spare track and loop a section", "Turn on the metronome and change the Tempo in the LCD until the click lines up with the beat"],
       bandlab: ["Use a phone-friendly player and note timestamps as you listen"]
     },
     boss: { name: "The Tone-Deaf Ghost", check: "Ear gym scores at the targets above, plus your reference notes" }
@@ -125,7 +126,7 @@ window.OCTAVE_STAGES = [
     skills: ["Gain staging and recording vocals", "MIDI drums and bass", "Guitars through amp simulators", "Synths and sound design", "Editing and comping takes"],
     resources: [
       { label: "Learning Synths (Ableton)", url: "https://learningsynths.ableton.com/" },
-      { label: "Logic Pro User Guide (Apple)", url: "https://support.apple.com/guide/logicpro/welcome/mac" }
+      { label: "Logic Pro User Guide (Apple, Logic Pro 13)", url: "https://support.apple.com/guide/logicpro/welcome/mac" }
     ],
     learn: { title: "Recording levels you can see", desc: "Coming in Phase 2.", tasks: [] },
     build: { title: "Produce your demo", desc: "Turn the demo into a produced track.", tasks: ["Record a clean lead vocal", "Program drums and bass that fit your genre", "Comp the best takes into one"] },
