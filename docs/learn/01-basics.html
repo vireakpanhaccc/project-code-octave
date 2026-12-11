@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Code Octave · Learn: Beats, notes and chords</title>
+<meta name="description" content="Program a beat, find the major scale, build major and minor chords and play a four-chord progression, guessing before each sound.">
+<script>try{var t=localStorage.getItem('octave-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/octave.css">
+<style>
+  .seq { display: grid; grid-template-columns: 52px repeat(16, minmax(0, 1fr)); gap: 3px; align-items: center; }
+  .seq.half { grid-template-columns: 52px repeat(8, minmax(0, 1fr)); }
+  .seq .name { font: 600 10px 'IBM Plex Mono', monospace; text-transform: uppercase; color: var(--label); }
+  .seq .span { grid-column: 1 / -1; margin-top: 4px; }
+  .cell { height: 34px; border-radius: 4px; border: 1px solid var(--pad-edge); background: var(--pad); padding: 0; cursor: pointer; min-width: 0; }
+  .cell.beat { background: color-mix(in srgb, var(--pad) 80%, var(--pad-text)); }
+  .cell[aria-pressed="true"] { background: var(--accent); }
+  .cell.now { outline: 2px solid var(--amber); outline-offset: -2px; }
+  .piano { position: relative; height: 130px; display: flex; user-select: none; -webkit-user-select: none; }
+  .wk { flex: 1; border: 1px solid var(--led-rim); border-radius: 0 0 6px 6px; background: #F7F5F0; color: #1B1B1B; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 6px; font: 600 10px 'IBM Plex Mono', monospace; cursor: pointer; min-width: 0; }
+  .bk { position: absolute; top: 0; height: 62%; border-radius: 0 0 4px 4px; background: #1B1B1B; color: #F7F5F0; border: 1px solid #000; z-index: 2; cursor: pointer; padding: 0; font: 600 8px 'IBM Plex Mono', monospace; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; }
+  .wk.in, .bk.in { box-shadow: inset 0 -12px 0 var(--green); }
+  .wk.hit, .bk.hit { background: var(--accent); color: #1B1B1B; }
+  .steps-wh { display: flex; gap: 4px; flex-wrap: wrap; }
+  .chord-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .chord-chip { text-align: center; padding: 10px 4px; border-radius: 8px; background: var(--inset); font: 700 16px Archivo, sans-serif; }
+  .chord-chip small { display: block; font: 600 11px 'IBM Plex Mono', monospace; color: var(--label); }
+  .chord-chip.now { background: var(--accent); color: #1B1B1B; }
+  .chord-chip.now small { color: #1B1B1B; }
+  table.rn { border-collapse: collapse; width: 100%; font-size: 14px; }
+  table.rn th, table.rn td { border: 1px solid var(--key-edge); padding: 6px; text-align: center; }
+  table.rn th { font: 600 11px 'IBM Plex Mono', monospace; color: var(--label); }
+  input[type="range"] { accent-color: var(--accent); width: 100%; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="page">
+<header id="topbar"></header>
+<main id="main" tabindex="-1" class="stack">
+  <section class="module" aria-labelledby="t-h">
+    <span class="lbl">Stage 1 · Learn</span>
+    <h1 id="t-h">Beats, notes and chords</h1>
+    <p>Four short parts: a beat, a scale, chords, then a progression. Before each new sound you’ll guess what happens, then hear it. Headphones help; on an iPhone, turn off silent mode.</p>
+    <p class="small muted" id="no-audio" hidden>This browser can’t play sound, so the players on this page won’t work here.</p>
+  </section>
+
+  <!-- 1. Beat grid -->
+  <section class="module" aria-labelledby="beat-h">
+    <span class="lbl">Part 1 of 4</span>
+    <h2 id="beat-h">The beat grid</h2>
+    <p>A bar of 4/4 has 4 beats. Split each beat into 4 and you get 16 steps: the grid every drum machine uses. Steps 1, 5, 9 and 13 are the beats.</p>
+    <div id="p-beat"></div>
+    <div class="seg-keys" role="group" aria-label="Beat presets">
+      <button type="button" class="key" data-preset="pop">Pop</button>
+      <button type="button" class="key" data-preset="rnb">R&amp;B</button>
+      <button type="button" class="key" data-preset="rock">Indie rock</button>
+      <button type="button" class="key" data-preset="clear">Clear</button>
+    </div>
+    <div class="seq" id="seq" role="group" aria-label="Step grid: 3 drums by 16 steps"></div>
+    <div class="keys" style="flex-wrap:wrap">
+      <button type="button" class="key main grow" id="beat-play">&#9654; Play beat</button>
+      <button type="button" class="key" id="swing" aria-pressed="false">Swing</button>
+    </div>
+    <label class="stack" style="gap:4px"><span class="lbl">Tempo: <span id="bpm-v">110</span> BPM</span>
+      <input type="range" id="bpm" min="60" max="160" step="1" value="110"></label>
+  </section>
+
+  <!-- 2. Notes and the major scale -->
+  <section class="module" aria-labelledby="scale-h">
+    <span class="lbl">Part 2 of 4</span>
+    <h2 id="scale-h">Notes and the major scale</h2>
+    <p>Twelve notes repeat in every octave. Neighbouring keys (white or black) are a <strong>half step</strong> apart; two half steps make a <strong>whole step</strong>. A major scale uses the pattern below.</p>
+    <div class="steps-wh" aria-label="Major scale pattern: whole, whole, half, whole, whole, whole, half">
+      <span class="chip">W</span><span class="chip">W</span><span class="chip">H</span><span class="chip">W</span><span class="chip">W</span><span class="chip">W</span><span class="chip">H</span>
+    </div>
+    <div id="p-scale"></div>
+    <div class="piano" id="piano" role="group" aria-label="Keyboard, C4 to G5"></div>
+    <div class="row">
+      <span class="lbl">Scale of</span>
+      <div class="seg-keys" role="group" aria-label="Scale root" id="scale-roots"></div>
+    </div>
+    <div class="keys"><button type="button" class="key main grow" id="scale-play">&#9654; Play the scale</button></div>
+    <p class="inset" id="scale-notes" aria-live="polite"></p>
+  </section>
+
+  <!-- 3. Chords -->
+  <section class="module" aria-labelledby="chord-h">
+    <span class="lbl">Part 3 of 4</span>
+    <h2 id="chord-h">Major and minor chords</h2>
+    <p>Stack three notes and you get a chord. <strong>Major</strong>: the root, 4 half steps up, then 3 more. <strong>Minor</strong>: the root, 3 up, then 4 more. Same outside notes, different middle.</p>
+    <div id="p-chord"></div>
+    <div class="row"><span class="lbl">Root</span><div class="seg-keys" role="group" aria-label="Chord root" id="chord-roots"></div></div>
+    <div class="row"><span class="lbl">Type</span><div class="seg-keys" role="group" aria-label="Chord type">
+      <button type="button" class="key" data-quality="maj" aria-pressed="true">Major</button>
+      <button type="button" class="key" data-quality="min" aria-pressed="false">Minor</button></div></div>
+    <div class="keys"><button type="button" class="key main grow" id="chord-play">&#9654; Play chord</button></div>
+    <p class="inset" id="chord-notes" aria-live="polite"></p>
+    <div id="p-chord2" hidden></div>
+  </section>
+
+  <!-- 4. Progressions -->
+  <section class="module" aria-labelledby="prog-h">
+    <span class="lbl">Part 4 of 4</span>
+    <h2 id="prog-h">A four-chord progression</h2>
+    <p>Most songs loop a few chords. Musicians name them by their place in the scale, in Roman numerals: capitals for major, lower case for minor.</p>
+    <table class="rn"><caption class="sr">Chords of C major</caption>
+      <tr><th scope="row">Numeral</th><td>I</td><td>ii</td><td>iii</td><td>IV</td><td>V</td><td>vi</td></tr>
+      <tr><th scope="row">In C</th><td>C</td><td>Dm</td><td>Em</td><td>F</td><td>G</td><td>Am</td></tr>
+    </table>
+    <div id="p-prog"></div>
+    <div class="seg-keys" role="group" aria-label="Genre" id="genres"></div>
+    <div class="chord-chips" id="chips"></div>
+    <p class="small" id="genre-note"></p>
+    <div class="keys"><button type="button" class="key main grow" id="prog-play">&#9654; Play progression</button></div>
+  </section>
+
+  <section class="module" id="tasks"></section>
+  <section class="module" id="done" hidden></section>
+</main>
+<div id="footer"></div>
+</div>
+<script src="../assets/audio.js"></script>
+<script src="../assets/learn.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.OctaveLearn, A = window.OctaveAudio, esc = L.esc;
+  L.header(1, 'Beats, notes and chords');
+  var canPlay = !!(A && A.supported());
+  if (!canPlay) document.getElementById('no-audio').hidden = false;
+  var tasks = L.tasks(document.getElementById('tasks'), ['Program a beat in the step grid', 'Build a major and a minor chord', 'Play a four-chord progression']);
+  var ticked = {};
+  function tick(i) {
+    if (ticked[i]) return;
+    ticked[i] = true; tasks.tick(i);
+    if (ticked[0] && ticked[1] && ticked[2]) { var d = document.getElementById('done'); d.hidden = false; L.doneLine(d, 1); }
+  }
+
+  // ---------- note names, spelled properly (C major has no sharps; F major has B flat)
+  var LETTERS = 'CDEFGAB', NAT = [0, 2, 4, 5, 7, 9, 11];
+  var ACC = { 0: '', 1: '♯', 2: '𝄪', 11: '♭', 10: '𝄫' };
+  function spell(rootLetter, rootPc, steps) {
+    // steps: [{ letters: n, semis: m }] from the root
+    var r = LETTERS.indexOf(rootLetter);
+    return steps.map(function (s) {
+      var li = (r + s.letters) % 7, pc = (rootPc + s.semis) % 12;
+      var acc = ACC[(pc - NAT[li] + 12) % 12];
+      return LETTERS[li] + (acc === undefined ? '?' : acc);
+    });
+  }
+  var PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+  // ---------- 1. beat grid
+  var ROWS = [['kick', 'Kick'], ['snare', 'Snare'], ['hat', 'Hat']];
+  var PRESETS = {
+    pop: { bpm: 110, swing: false, kick: [0, 4, 8, 12], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14] },
+    rnb: { bpm: 80, swing: true, kick: [0, 6, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14] },
+    rock: { bpm: 130, swing: false, kick: [0, 2, 8, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14] },
+    clear: { kick: [], snare: [], hat: [] }
+  };
+  var pattern = { kick: [], snare: [], hat: [] };
+  var bpm = 110, swing = false, userTouches = 0;
+  var seq = document.getElementById('seq');
+
+  // phones get two blocks of 8 steps so each step stays big enough to tap
+  var narrow = window.matchMedia ? window.matchMedia('(max-width: 560px)') : null;
+  function drawGrid() {
+    var half = !!(narrow && narrow.matches), h = '';
+    var blocks = half ? [[0, 8], [8, 16]] : [[0, 16]];
+    blocks.forEach(function (b) {
+      if (half) h += '<span class="name span">Steps ' + (b[0] + 1) + '\u2013' + b[1] + '</span>';
+      ROWS.forEach(function (r) {
+        h += '<span class="name">' + r[1] + '</span>';
+        for (var i = b[0]; i < b[1]; i++) {
+          h += '<button type="button" class="cell' + (i % 4 === 0 ? ' beat' : '') + '" data-row="' + r[0] + '" data-step="' + i + '" aria-pressed="' + !!pattern[r[0]][i] +
+            '" aria-label="' + r[1] + ', step ' + (i + 1) + '"></button>';
+        }
+      });
+    });
+    seq.className = 'seq' + (half ? ' half' : '');
+    seq.innerHTML = h;
+  }
+  if (narrow && narrow.addEventListener) narrow.addEventListener('change', drawGrid);
+  function loadPreset(name) {
+    var pr = PRESETS[name];
+    ROWS.forEach(function (r) { pattern[r[0]] = []; (pr[r[0]] || []).forEach(function (i) { pattern[r[0]][i] = true; }); });
+    if (pr.bpm) setBpm(pr.bpm);
+    if (typeof pr.swing === 'boolean') setSwing(pr.swing);
+    drawGrid();
+  }
+  function setBpm(v) { bpm = v; document.getElementById('bpm').value = v; document.getElementById('bpm-v').textContent = v; }
+  function setSwing(on) { swing = on; document.getElementById('swing').setAttribute('aria-pressed', String(on)); }
+
+  seq.addEventListener('click', function (ev) {
+    var c = ev.target.closest('[data-step]');
+    if (!c) return;
+    var row = c.getAttribute('data-row'), i = +c.getAttribute('data-step');
+    pattern[row][i] = !pattern[row][i];
+    c.setAttribute('aria-pressed', String(!!pattern[row][i]));
+    userTouches++;
+    if (pattern[row][i] && canPlay && mode !== 'beat') A[row](0);
+    if (mode === 'beat' && userTouches >= 2) tick(0);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (b) {
+    b.addEventListener('click', function () { loadPreset(b.getAttribute('data-preset')); });
+  });
+  document.getElementById('bpm').addEventListener('input', function (e) { setBpm(+e.target.value); });
+  document.getElementById('swing').addEventListener('click', function () { setSwing(!swing); });
+
+  // ---------- one clock for the beat and the progression
+  var timer = null, mode = null, step = 0, bar = 0, nextAt = 0, bars = 0, prog = null, run = 0;
+  function stepLen() { return 60 / bpm / 4; }
+  function offset(i) { return swing && i % 4 === 2 ? 0.55 * stepLen() : 0; } // swing pushes the off-beat 8ths late
+  function playStep(i, at) {
+    var t = at + offset(i), rel = Math.max(0, t - A.now());
+    ROWS.forEach(function (r) { if (pattern[r[0]][i]) A[r[0]](rel); });
+    if (mode === 'prog' && i === 0) {
+      var ci = bar % prog.chords.length, ch = prog.chords[ci];
+      A.chord(ch.notes, rel, stepLen() * 15);
+      A.note(ch.b, rel, stepLen() * 14, 0.3);
+      setTimeout(function () { showChord(ci); }, rel * 1000);
+    }
+    setTimeout(function () { light(i); }, rel * 1000);
+  }
+  function tickClock() {
+    while (nextAt < A.now() + 0.12) {
+      playStep(step, nextAt);
+      nextAt += stepLen();
+      step = (step + 1) % 16;
+      if (step === 0) {
+        bar++;
+        if (mode === 'prog' && bar >= bars) {
+          var mine = run, end = (nextAt - A.now()) * 1000;
+          clearInterval(timer); timer = null;
+          setTimeout(function () { if (run === mine) stop(true); }, end);
+          return;
+        }
+      }
+    }
+  }
+  function light(i) {
+    if (!mode) return;
+    Array.prototype.forEach.call(seq.querySelectorAll('.now'), function (c) { c.classList.remove('now'); });
+    Array.prototype.forEach.call(seq.querySelectorAll('[data-step="' + i + '"]'), function (c) { c.classList.add('now'); });
+  }
+  function start(m) {
+    if (!canPlay) return;
+    stop(false);
+    A.start();
+    mode = m; step = 0; bar = 0; run++; nextAt = A.now() + 0.08;
+    timer = setInterval(tickClock, 25);
+    tickClock();
+    document.getElementById('beat-play').innerHTML = m === 'beat' ? '&#9632; Stop' : '&#9654; Play beat';
+    document.getElementById('prog-play').innerHTML = m === 'prog' ? '&#9632; Stop' : '&#9654; Play progression';
+  }
+  function stop(finished) {
+    if (timer) clearInterval(timer);
+    timer = null;
+    var was = mode;
+    mode = null;
+    if (A && canPlay) A.stopAll();
+    Array.prototype.forEach.call(document.querySelectorAll('.now'), function (c) { c.classList.remove('now'); });
+    document.getElementById('beat-play').innerHTML = '&#9654; Play beat';
+    document.getElementById('prog-play').innerHTML = '&#9654; Play progression';
+    if (finished && was === 'prog') tick(2);
+  }
+  document.getElementById('beat-play').addEventListener('click', function () {
+    if (mode === 'beat') { stop(false); return; }
+    var hits = ROWS.reduce(function (n, r) { return n + pattern[r[0]].filter(Boolean).length; }, 0);
+    start('beat');
+    if (hits >= 3 && userTouches >= 2) tick(0);
+  });
+
+  L.predict(document.getElementById('p-beat'), {
+    q: 'Kick on steps 1, 5, 9 and 13 at 120 BPM. How many kicks each second?',
+    options: ['1', '2', '4'], answer: 1,
+    explain: '120 beats per minute is 2 beats each second, and steps 1, 5, 9 and 13 are the four beats. Load Pop, set 120 and count along. Then change a few steps yourself.'
+  });
+
+  // ---------- 2. keyboard and scale
+  var LOW = 60, HIGH = 79, NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  var piano = document.getElementById('piano');
+  function isBlack(m) { return [1, 3, 6, 8, 10].indexOf(m % 12) >= 0; }
+  function drawPiano() {
+    var whites = [], blacks = [];
+    for (var m = LOW; m <= HIGH; m++) (isBlack(m) ? blacks : whites).push(m);
+    var w = 100 / whites.length;
+    var h = whites.map(function (m) {
+      return '<button type="button" class="wk" data-midi="' + m + '" aria-label="' + NAMES[m % 12] + (Math.floor(m / 12) - 1) + '">' + (m % 12 === 0 ? 'C' + (Math.floor(m / 12) - 1) : '') + '</button>';
+    }).join('');
+    blacks.forEach(function (m) {
+      var wi = whites.indexOf(m - 1);
+      h += '<button type="button" class="bk" data-midi="' + m + '" aria-label="' + NAMES[m % 12] + (Math.floor(m / 12) - 1) + '" style="left:' + ((wi + 1) * w - w * 0.3).toFixed(3) + '%;width:' + (w * 0.6).toFixed(3) + '%"></button>';
+    });
+    piano.innerHTML = h;
+  }
+  function mark(cls, midis) {
+    Array.prototype.forEach.call(piano.querySelectorAll('.' + cls), function (k) { k.classList.remove(cls); });
+    midis.forEach(function (m) { var k = piano.querySelector('[data-midi="' + m + '"]'); if (k) k.classList.add(cls); });
+  }
+  function flash(m, ms) {
+    var k = piano.querySelector('[data-midi="' + m + '"]');
+    if (!k) return;
+    k.classList.add('hit');
+    setTimeout(function () { k.classList.remove('hit'); }, ms || 300);
+  }
+  piano.addEventListener('click', function (ev) {
+    var k = ev.target.closest('[data-midi]');
+    if (!k || !canPlay) return;
+    var m = +k.getAttribute('data-midi');
+    A.note(m, 0, 0.5); flash(m);
+  });
+
+  var MAJOR = [{ letters: 0, semis: 0 }, { letters: 1, semis: 2 }, { letters: 2, semis: 4 }, { letters: 3, semis: 5 }, { letters: 4, semis: 7 }, { letters: 5, semis: 9 }, { letters: 6, semis: 11 }, { letters: 7, semis: 12 }];
+  var scaleRoot = 'C';
+  function scaleMidis() { var r = LOW + PC[scaleRoot]; return MAJOR.map(function (s) { return r + s.semis; }); }
+  function showScale() {
+    mark('in', scaleMidis());
+    document.getElementById('scale-notes').textContent = scaleRoot + ' major: ' + spell(scaleRoot, PC[scaleRoot], MAJOR).join(' – ');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-scale]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-scale') === scaleRoot)); });
+  }
+  document.getElementById('scale-roots').innerHTML = ['C', 'G', 'D', 'A', 'F'].map(function (r) {
+    return '<button type="button" class="key" data-scale="' + r + '" aria-pressed="false">' + r + '</button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-scale]'), function (b) {
+    b.addEventListener('click', function () { scaleRoot = b.getAttribute('data-scale'); showScale(); });
+  });
+  document.getElementById('scale-play').addEventListener('click', function () {
+    if (!canPlay) return;
+    stop(false);
+    scaleMidis().forEach(function (m, i) { A.note(m, i * 0.32, 0.3); setTimeout(function () { flash(m, 280); }, i * 320); });
+  });
+  L.predict(document.getElementById('p-scale'), {
+    q: 'Start on C and follow W W H. Is the 4th note of C major F or F♯?',
+    options: ['F', 'F♯'], answer: 0,
+    explain: 'E to F is already a half step (no black key between them), so C major uses only white keys: C D E F G A B C. Press Play to hear it, then try G: one black key appears.'
+  });
+
+  // ---------- 3. chords
+  var chordRoot = 'C', quality = 'maj', heard = {};
+  var TRIAD = { maj: [{ letters: 0, semis: 0 }, { letters: 2, semis: 4 }, { letters: 4, semis: 7 }], min: [{ letters: 0, semis: 0 }, { letters: 2, semis: 3 }, { letters: 4, semis: 7 }] };
+  function chordMidis() { var r = LOW + PC[chordRoot]; return TRIAD[quality].map(function (s) { return r + s.semis; }); }
+  function showChord3() {
+    var names = spell(chordRoot, PC[chordRoot], TRIAD[quality]);
+    document.getElementById('chord-notes').textContent = chordRoot + (quality === 'min' ? ' minor' : ' major') + ': ' + names.join(' – ') +
+      (quality === 'maj' ? '  (root, +4, +3)' : '  (root, +3, +4)');
+    mark('in', chordMidis());
+    Array.prototype.forEach.call(document.querySelectorAll('[data-root]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-root') === chordRoot)); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-quality]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-quality') === quality)); });
+  }
+  document.getElementById('chord-roots').innerHTML = LETTERS.split('').map(function (r) {
+    return '<button type="button" class="key" data-root="' + r + '" aria-pressed="false">' + r + '</button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-root]'), function (b) {
+    b.addEventListener('click', function () { chordRoot = b.getAttribute('data-root'); showChord3(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-quality]'), function (b) {
+    b.addEventListener('click', function () { quality = b.getAttribute('data-quality'); showChord3(); });
+  });
+  document.getElementById('chord-play').addEventListener('click', function () {
+    showChord3();
+    if (!canPlay) return;
+    stop(false);
+    var ms = chordMidis();
+    A.chord(ms, 0, 1.0); ms.forEach(function (m) { flash(m, 900); });
+    heard[quality] = true;
+    if (heard.maj && heard.min) {
+      tick(1);
+      var p2 = document.getElementById('p-chord2');
+      if (p2.hidden) {
+        p2.hidden = false;
+        L.predict(p2, {
+          q: 'Play a major chord, then lower only its middle note by one half step. What do you get?',
+          options: ['A minor chord', 'Still a major chord', 'A chord on a new root'], answer: 0,
+          explain: 'The middle note (the third) decides major or minor. Major sounds bright, minor sounds darker. That one half step is the whole difference.'
+        });
+      }
+    }
+  });
+  L.predict(document.getElementById('p-chord'), {
+    q: 'D major is D, then 4 half steps up, then 3 more. Is its middle note F or F♯?',
+    options: ['F', 'F♯'], answer: 1,
+    explain: 'Count from D: D♯, E, F, F♯. Four half steps lands on F♯, so D major is D – F♯ – A. Pick D and Major to see it on the keys.'
+  });
+
+  // ---------- 4. progressions
+  var PROGS = {
+    pop: { name: 'Pop', bpm: 110, swing: false, preset: 'pop', note: 'I–V–vi–IV in C at 110 BPM: the most-used loop in pop.', chords: [
+      { n: 'C', rn: 'I', notes: [60, 64, 67], b: 48 }, { n: 'G', rn: 'V', notes: [59, 62, 67], b: 43 }, { n: 'Am', rn: 'vi', notes: [57, 60, 64], b: 45 }, { n: 'F', rn: 'IV', notes: [57, 60, 65], b: 41 }] },
+    rnb: { name: 'R&B', bpm: 80, swing: true, preset: 'rnb', note: 'Imaj7–vi7–ii7–V7 in C at 80 BPM with swing. Adding the 7th makes each chord softer and jazzier.', chords: [
+      { n: 'Cmaj7', rn: 'Imaj7', notes: [60, 64, 67, 71], b: 48 }, { n: 'Am7', rn: 'vi7', notes: [57, 60, 64, 67], b: 45 }, { n: 'Dm7', rn: 'ii7', notes: [57, 60, 62, 65], b: 50 }, { n: 'G7', rn: 'V7', notes: [55, 59, 62, 65], b: 43 }] },
+    rock: { name: 'Indie rock', bpm: 130, swing: false, preset: 'rock', note: 'I–IV–vi–V in C at 130 BPM, with straight, driving eighth notes.', chords: [
+      { n: 'C', rn: 'I', notes: [60, 64, 67], b: 48 }, { n: 'F', rn: 'IV', notes: [60, 65, 69], b: 41 }, { n: 'Am', rn: 'vi', notes: [57, 60, 64], b: 45 }, { n: 'G', rn: 'V', notes: [55, 59, 62], b: 43 }] }
+  };
+  var genre = 'pop';
+  try { var g = localStorage.getItem('octave-genre'); if (PROGS[g]) genre = g; } catch (e) { /* private mode */ }
+  function showProg() {
+    var pr = PROGS[genre];
+    document.getElementById('chips').innerHTML = pr.chords.map(function (c, i) {
+      return '<div class="chord-chip" data-chip="' + i + '">' + esc(c.n) + '<small>' + esc(c.rn) + '</small></div>';
+    }).join('');
+    document.getElementById('genre-note').textContent = pr.note;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-genre]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-genre') === genre)); });
+  }
+  function showChord(i) {
+    if (mode !== 'prog') return;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-chip]'), function (c) { c.classList.toggle('now', +c.getAttribute('data-chip') === i); });
+    mark('in', PROGS[genre].chords[i].notes);
+  }
+  document.getElementById('genres').innerHTML = Object.keys(PROGS).map(function (k) {
+    return '<button type="button" class="key" data-genre="' + k + '" aria-pressed="false">' + esc(PROGS[k].name) + '</button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-genre]'), function (b) {
+    b.addEventListener('click', function () {
+      genre = b.getAttribute('data-genre');
+      try { localStorage.setItem('octave-genre', genre); } catch (e) { /* private mode */ }
+      if (mode === 'prog') stop(false);
+      showProg();
+    });
+  });
+  document.getElementById('prog-play').addEventListener('click', function () {
+    if (mode === 'prog') { stop(false); return; }
+    prog = PROGS[genre];
+    loadPreset(prog.preset); setBpm(prog.bpm); setSwing(prog.swing);
+    bars = prog.chords.length * 2;
+    start('prog');
+  });
+  L.predict(document.getElementById('p-prog'), {
+    q: 'In C major, which chord is the vi?',
+    options: ['Am', 'Em', 'Dm'], answer: 0,
+    explain: 'Count up the scale: C(1) D(2) E(3) F(4) G(5) A(6). Lower case means minor, so vi is A minor. Now play the progression for your genre.'
+  });
+
+  // ---------- start
+  loadPreset('pop');
+  drawPiano(); showScale(); showChord3(); showProg();
+  mark('in', scaleMidis());
+})();
+</script>
+</body>
+</html>

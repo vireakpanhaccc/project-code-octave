@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Code Octave · Learn: Every studio has five areas</title>
+<meta name="description" content="A tap-through map of the five areas every music app has: tracks, timeline, mixer, library and editor.">
+<script>try{var t=localStorage.getItem('octave-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/octave.css">
+<style>
+  /* a generic studio, drawn with boxes (not any one app's screen) */
+  .studio { display: grid; gap: 4px; background: var(--slot); border: 3px solid var(--bezel); border-radius: 10px; padding: 4px;
+    grid-template-columns: 0.9fr 1fr 2.6fr; grid-template-rows: auto 170px 140px;
+    grid-template-areas: "bar bar bar" "library tracks timeline" "editor editor mixer"; }
+  @media (max-width: 640px) {
+    .studio { grid-template-columns: 1fr 2fr; grid-template-rows: auto 150px 96px 130px;
+      grid-template-areas: "bar bar" "tracks timeline" "library library" "editor mixer"; }
+  }
+  .area { position: relative; border: 2px solid transparent; border-radius: 6px; background: var(--module); color: var(--ink); padding: 6px; text-align: left; font: inherit; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; gap: 4px; min-height: 44px; }
+  .area:hover { border-color: var(--key-edge); }
+  .area.seen { border-color: var(--green); }
+  .area.right { border-color: var(--green); box-shadow: inset 0 0 0 3px var(--green); }
+  .area.wrong { border-color: var(--red); box-shadow: inset 0 0 0 3px var(--red); }
+  .area .tag { font: 600 10px/1 'IBM Plex Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; background: var(--lcd); color: var(--lcd-text); border-radius: 3px; padding: 3px 5px; align-self: flex-start; }
+  .bar { grid-area: bar; background: var(--inset); border-radius: 6px; padding: 6px 8px; display: flex; gap: 8px; align-items: center; justify-content: space-between; font: 600 11px 'IBM Plex Mono', monospace; }
+  .bar .lcd-mini { background: var(--lcd); color: var(--lcd-text); border-radius: 4px; padding: 3px 8px; }
+  .a-library { grid-area: library; } .a-tracks { grid-area: tracks; } .a-timeline { grid-area: timeline; } .a-editor { grid-area: editor; } .a-mixer { grid-area: mixer; }
+  .lines span { display: block; height: 7px; border-radius: 2px; background: var(--key-edge); margin: 5px 0; opacity: 0.6; }
+  .trk { display: flex; justify-content: space-between; align-items: center; font: 600 10px 'IBM Plex Mono', monospace; height: 30px; border-bottom: 1px solid var(--key-edge); }
+  .trk i { font-style: normal; display: inline-block; width: 14px; height: 14px; border-radius: 3px; background: var(--key); border: 1px solid var(--key-edge); text-align: center; line-height: 12px; font-size: 8px; margin-left: 2px; }
+  .lane { position: relative; height: 30px; border-bottom: 1px solid var(--key-edge); }
+  .rg { position: absolute; top: 4px; bottom: 4px; border-radius: 4px; }
+  .grid-roll { position: relative; flex: 1; background: repeating-linear-gradient(0deg, transparent 0 11px, var(--key-edge) 11px 12px); border-radius: 4px; opacity: 0.9; }
+  .note { position: absolute; height: 9px; border-radius: 2px; background: var(--accent); }
+  .strips { display: flex; gap: 6px; flex: 1; align-items: stretch; }
+  .mstrip { flex: 1; background: var(--inset); border-radius: 4px; position: relative; }
+  .mstrip::before { content: ""; position: absolute; left: 50%; top: 10px; bottom: 10px; width: 3px; margin-left: -1px; background: var(--slot); }
+  .mstrip b { position: absolute; left: 20%; right: 20%; height: 10px; background: var(--cap); border: 1px solid var(--led-rim); border-radius: 2px; }
+  .info { min-height: 120px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="page">
+<header id="topbar"></header>
+<main id="main" tabindex="-1" class="stack">
+  <section class="module" aria-labelledby="t-h">
+    <span class="lbl">Stage 0 · Learn</span>
+    <h1 id="t-h">Every studio has five areas</h1>
+    <p>Logic, GarageBand and BandLab all look different, but they share the same five areas. Learn them once and any music app makes sense. The bar along the top plays, stops, records and shows the tempo.</p>
+    <div class="led-row" id="phase-leds" role="img" aria-label="Explore, then quiz"></div>
+  </section>
+
+  <section class="module" aria-labelledby="map-h">
+    <div class="between"><h2 id="map-h" class="lbl">The studio</h2><span class="lbl" id="mode-lbl">Explore: tap each area</span></div>
+    <div class="studio" id="studio">
+      <div class="bar" aria-hidden="true"><span>▶ ● ■</span><span class="lcd-mini">001 · 120 BPM · 4/4</span></div>
+      <button type="button" class="area a-library" data-area="library" aria-label="Library"><span class="tag">Library</span>
+        <span class="lines" aria-hidden="true"><span style="width:80%"></span><span style="width:60%"></span><span style="width:72%"></span><span style="width:50%"></span></span></button>
+      <button type="button" class="area a-tracks" data-area="tracks" aria-label="Tracks"><span class="tag">Tracks</span>
+        <span aria-hidden="true"><span class="trk">Drums<span><i>M</i><i>S</i><i>R</i></span></span><span class="trk">Keys<span><i>M</i><i>S</i><i>R</i></span></span><span class="trk">Vocal<span><i>M</i><i>S</i><i>R</i></span></span></span></button>
+      <button type="button" class="area a-timeline" data-area="timeline" aria-label="Timeline"><span class="tag">Timeline</span>
+        <span aria-hidden="true" style="display:block">
+          <span class="lane" style="display:block"><span class="rg" style="left:0;width:30%;background:var(--amber)"></span><span class="rg" style="left:32%;width:30%;background:var(--amber)"></span><span class="rg" style="left:64%;width:30%;background:var(--amber)"></span></span>
+          <span class="lane" style="display:block"><span class="rg" style="left:32%;width:62%;background:var(--green)"></span></span>
+          <span class="lane" style="display:block"><span class="rg" style="left:48%;width:46%;background:var(--accent)"></span></span>
+        </span></button>
+      <button type="button" class="area a-editor" data-area="editor" aria-label="Editor"><span class="tag">Editor</span>
+        <span class="grid-roll" aria-hidden="true"><span class="note" style="left:6%;top:40px;width:18%"></span><span class="note" style="left:28%;top:28px;width:12%"></span><span class="note" style="left:44%;top:16px;width:22%"></span><span class="note" style="left:70%;top:40px;width:16%"></span></span></button>
+      <button type="button" class="area a-mixer" data-area="mixer" aria-label="Mixer"><span class="tag">Mixer</span>
+        <span class="strips" aria-hidden="true"><span class="mstrip"><b style="top:30%"></b></span><span class="mstrip"><b style="top:45%"></b></span><span class="mstrip"><b style="top:20%"></b></span></span></button>
+    </div>
+    <div class="inset info" id="info" aria-live="polite"><p>Tap any area to see what it does.</p></div>
+  </section>
+
+  <section class="module" id="quiz" aria-labelledby="quiz-h" hidden>
+    <div class="between"><h2 id="quiz-h" class="lbl">Quiz</h2><span class="lbl" id="quiz-count"></span></div>
+    <p id="quiz-q" style="font-size:18px;font-weight:700"></p>
+    <p class="small muted">Guess first: tap the area in the studio above.</p>
+    <p class="feedback" id="quiz-fb" aria-live="polite"></p>
+    <div class="row"><button type="button" class="key main" id="quiz-next" hidden>Next question</button></div>
+  </section>
+
+  <section class="module" id="after" aria-labelledby="after-h" hidden>
+    <h2 id="after-h">Now find them in Logic</h2>
+    <p id="score"></p>
+    <p>Open Logic Pro (or GarageBand) and make an empty project. Then find each area:</p>
+    <ul class="checks" id="logic-list"></ul>
+    <p class="small muted">The key commands are Logic’s defaults. BandLab’s Studio has the same areas in a phone-sized layout.</p>
+  </section>
+
+  <section class="module" id="tasks"></section>
+  <section class="module" id="done" hidden></section>
+</main>
+<div id="footer"></div>
+</div>
+<script src="../assets/learn.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.OctaveLearn, esc = L.esc;
+  L.header(0, 'Your studio');
+
+  var AREAS = {
+    tracks: { name: 'Tracks', what: 'One row per instrument or voice. Add and name tracks here, mute (M) or solo (S) one, and arm it (R) to record.', logic: 'Track headers, on the left of the main window. Add one with the + button.' },
+    timeline: { name: 'Timeline', what: 'Time runs left to right in bars. Each block is a region (a clip). Drag to move it, copy it to repeat it, cut it to arrange the song.', logic: 'The Tracks area, the big middle of the window.' },
+    mixer: { name: 'Mixer', what: 'One channel strip per track: a volume fader, a pan knob and slots for effects like EQ, compression and reverb.', logic: 'Press X to open the Mixer.' },
+    library: { name: 'Library', what: 'Sounds to drag in: instruments, presets, drum kits and ready-made loops.', logic: 'Press Y for the Library (sounds). Press O for the Loop Browser.' },
+    editor: { name: 'Editor', what: 'A close-up of one region: fix single notes in the piano roll, or trim and tidy an audio recording.', logic: 'Press P for the Piano Roll, or double-click a region.' }
+  };
+  var ORDER = ['tracks', 'timeline', 'mixer', 'library', 'editor'];
+  var QUIZ = [
+    ['Where do you add a new instrument, or arm a track to record?', 'tracks', 'Tracks: each row is an instrument or voice, with its record (R) button.'],
+    ['Where do you move the chorus to start 8 bars later?', 'timeline', 'Timeline: drag the chorus regions to the right.'],
+    ['Where do you make the drums quieter than the vocal?', 'mixer', 'Mixer: pull the drum fader down.'],
+    ['Where do you find a new piano sound or a drum loop?', 'library', 'Library: browse sounds and loops, then drag one in.'],
+    ['Where do you fix one wrong note in a melody?', 'editor', 'Editor: open the region in the piano roll and move that note.'],
+    ['Where do you copy a 4-bar loop to fill 60 seconds?', 'timeline', 'Timeline: copy the region and paste it along the bars.'],
+    ['Where do you pan the guitar to the left?', 'mixer', 'Mixer: turn the pan knob on the guitar’s channel strip.'],
+    ['Where do you add reverb to the vocal?', 'mixer', 'Mixer: put a reverb in an effect slot on the vocal strip (or on a shared reverb bus).']
+  ];
+
+  var seen = {}, mode = 'explore', qi = 0, firstTry = 0, tried = false;
+  var studio = document.getElementById('studio');
+  var info = document.getElementById('info');
+  var tasks = L.tasks(document.getElementById('tasks'), ['Play the studio map to the end', 'Find each of the five areas in Logic']);
+
+  function leds() {
+    var n = Object.keys(seen).length;
+    var el = document.getElementById('phase-leds');
+    el.innerHTML = ORDER.map(function (k) { return '<span class="led' + (seen[k] ? ' green' : '') + '" aria-hidden="true"></span>'; }).join('') +
+      '<span class="lbl">' + n + ' of 5 explored</span>' +
+      (mode !== 'explore' ? '<span class="lbl"> · quiz ' + Math.min(qi + (mode === 'done' ? 0 : 1), QUIZ.length) + ' of ' + QUIZ.length + '</span>' : '');
+    el.setAttribute('aria-label', n + ' of 5 areas explored' + (mode !== 'explore' ? ', quiz question ' + Math.min(qi + 1, QUIZ.length) + ' of ' + QUIZ.length : ''));
+  }
+
+  function clearMarks() {
+    Array.prototype.forEach.call(studio.querySelectorAll('.area'), function (a) { a.classList.remove('right', 'wrong'); });
+  }
+
+  function explore(k) {
+    seen[k] = true;
+    studio.querySelector('[data-area="' + k + '"]').classList.add('seen');
+    var a = AREAS[k];
+    info.innerHTML = '<h3>' + esc(a.name) + '</h3><p>' + esc(a.what) + '</p><p class="small"><strong>In Logic:</strong> ' + esc(a.logic) + '</p>' +
+      (Object.keys(seen).length === 5 ? '<div class="row" style="margin-top:8px"><button type="button" class="key main" id="start-quiz">Start the quiz</button></div>' : '<p class="small muted">' + (5 - Object.keys(seen).length) + ' more to explore.</p>');
+    var b = document.getElementById('start-quiz');
+    if (b) b.addEventListener('click', startQuiz);
+    leds();
+  }
+
+  function startQuiz() {
+    mode = 'quiz'; qi = 0; firstTry = 0;
+    document.getElementById('mode-lbl').textContent = 'Quiz: tap the right area';
+    document.getElementById('quiz').hidden = false;
+    info.innerHTML = '<p>Quiz time. Read the question below, then tap an area.</p>';
+    ask();
+    document.getElementById('quiz').scrollIntoView({ block: 'nearest' });
+  }
+
+  function ask() {
+    tried = false; clearMarks();
+    document.getElementById('quiz-count').textContent = (qi + 1) + ' of ' + QUIZ.length;
+    document.getElementById('quiz-q').textContent = QUIZ[qi][0];
+    document.getElementById('quiz-fb').textContent = '';
+    document.getElementById('quiz-next').hidden = true;
+    leds();
+  }
+
+  function guess(k) {
+    var q = QUIZ[qi], right = k === q[1];
+    clearMarks();
+    studio.querySelector('[data-area="' + k + '"]').classList.add(right ? 'right' : 'wrong');
+    if (right && !tried) firstTry++;
+    tried = true;
+    var fb = document.getElementById('quiz-fb');
+    if (right) {
+      fb.innerHTML = 'Right. <span style="font-weight:500">' + esc(q[2]) + '</span>';
+      var nx = document.getElementById('quiz-next');
+      nx.textContent = qi + 1 < QUIZ.length ? 'Next question' : 'See your score';
+      nx.hidden = false; nx.focus();
+    } else {
+      fb.innerHTML = 'Not that one: that’s the ' + esc(AREAS[k].name) + '. <span style="font-weight:500">' + esc(AREAS[k].what) + '</span> Try again.';
+    }
+  }
+
+  function finish() {
+    mode = 'done'; clearMarks();
+    document.getElementById('quiz').hidden = true;
+    document.getElementById('mode-lbl').textContent = 'Done';
+    var after = document.getElementById('after');
+    after.hidden = false;
+    document.getElementById('score').innerHTML = '<strong>' + firstTry + ' of ' + QUIZ.length + ' on the first try.</strong> ' +
+      (firstTry === QUIZ.length ? 'Perfect.' : firstTry >= 6 ? 'Solid. The Mixer catches most people out at first.' : 'Run the quiz again later; it sticks with repetition.') +
+      ' <button type="button" class="key" id="again">Quiz again</button>';
+    document.getElementById('again').addEventListener('click', startQuiz);
+    var list = document.getElementById('logic-list');
+    list.innerHTML = ORDER.map(function (k, i) {
+      return '<li><label class="row" style="gap:8px;align-items:baseline"><input type="checkbox" data-found="' + i + '"> <span><strong>' + esc(AREAS[k].name) + ':</strong> ' + esc(AREAS[k].logic) + '</span></label></li>';
+    }).join('');
+    Array.prototype.forEach.call(list.querySelectorAll('[data-found]'), function (c) {
+      c.addEventListener('change', function () {
+        if (list.querySelectorAll('[data-found]:checked').length === ORDER.length) { tasks.tick(1); showDone(); }
+      });
+    });
+    tasks.tick(0);
+    leds();
+    after.scrollIntoView({ block: 'nearest' });
+  }
+
+  function showDone() {
+    var d = document.getElementById('done');
+    d.hidden = false;
+    L.doneLine(d, 0);
+  }
+
+  studio.addEventListener('click', function (ev) {
+    var a = ev.target.closest('[data-area]');
+    if (!a) return;
+    var k = a.getAttribute('data-area');
+    if (mode === 'quiz') guess(k); else explore(k);
+  });
+  document.getElementById('quiz-next').addEventListener('click', function () {
+    qi++;
+    if (qi < QUIZ.length) ask(); else finish();
+  });
+  leds();
+})();
+</script>
+</body>
+</html>
