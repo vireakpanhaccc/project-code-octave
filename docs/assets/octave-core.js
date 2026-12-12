@@ -42,6 +42,20 @@
     return weeks + ' weeks ago';
   }
 
+  // a count (first n) or a list of positions -> one true/false per item
+  function tickList(v, n) {
+    var out = [], i;
+    for (i = 0; i < n; i++) out.push(false);
+    if (Array.isArray(v)) {
+      v.forEach(function (x) { var j = Number(x); if (j === Math.floor(j) && j >= 0 && j < n) out[j] = true; });
+    } else {
+      var c = Math.max(0, Math.min(n, Math.floor(Number(v) || 0)));
+      for (i = 0; i < c; i++) out[i] = true;
+    }
+    return out;
+  }
+  function count(list) { return list.filter(Boolean).length; }
+
   function sortLevels(levels) {
     return levels.slice().sort(function (a, b) {
       if (a.bonus !== b.bonus) return a.bonus ? 1 : -1;
@@ -63,7 +77,7 @@
         pass: (src.boss && src.boss.pass) || 4,
         check: (src.boss && src.boss.check) || ''
       },
-      steps: {}, topicsDone: 0, xpTotal: 0, xpEarned: 0, cleared: false, clearedDate: null,
+      steps: {}, topicsDone: 0, topicTicked: [], xpTotal: 0, xpEarned: 0, cleared: false, clearedDate: null,
       unlocked: false, state: 'locked', current: false, src: src
     };
     STEPS.forEach(function (k) {
@@ -76,7 +90,7 @@
         tasks: k === 'learn' || k === 'build' ? (def.tasks || []).slice() : [],
         prompts: k === 'log' ? (def.prompts || DEFAULT_PROMPTS).slice() : [],
         page: def.page || null, folder: def.folder || null,
-        done: false, date: null, ms: NaN, tasksDone: 0, state: 'locked'
+        done: false, date: null, ms: NaN, tasksDone: 0, ticked: [], state: 'locked'
       };
       lv.xpTotal += xp;
     });
@@ -105,18 +119,19 @@
       events.push({ level: lv, step: d.step, date: d.date, ms: ms, xp: st.xp, order: i });
     });
 
-    // ticked tasks inside steps that are not finished yet ("1-build": 2), and topics ("1-topics": 3)
+    // ticked tasks inside steps that are not finished yet, and topics. Either a count of the
+    // first ones ("1-build": 2) or a list of positions counted from 0 ("1-build": [0, 2]).
     var ticks = progress.tasks || {};
     list.forEach(function (lv) {
       ['learn', 'build'].forEach(function (k) {
         var st = lv.steps[k];
-        var n = Number(ticks[lv.key + '-' + k]) || 0;
-        st.tasksDone = st.done ? st.tasks.length : Math.max(0, Math.min(st.tasks.length, Math.floor(n)));
+        st.ticked = tickList(st.done ? st.tasks.length : ticks[lv.key + '-' + k], st.tasks.length);
+        st.tasksDone = count(st.ticked);
       });
       lv.cleared = STEPS.every(function (k) { return lv.steps[k].done; });
       if (lv.cleared) lv.clearedDate = lv.steps.boss.date;
-      var nt = Number(ticks[lv.key + '-topics']) || 0;
-      lv.topicsDone = lv.cleared ? lv.topics.length : Math.max(0, Math.min(lv.topics.length, Math.floor(nt)));
+      lv.topicTicked = tickList(lv.cleared ? lv.topics.length : ticks[lv.key + '-topics'], lv.topics.length);
+      lv.topicsDone = count(lv.topicTicked);
     });
 
     // unlocks, level states, step states
@@ -222,7 +237,7 @@
 
   var api = {
     STEPS: STEPS, STEP_NAMES: STEP_NAMES, DEFAULT_XP: DEFAULT_XP, RANKS: RANKS, BRANCHES: BRANCHES,
-    compute: compute, fmt: fmt, levelLabel: levelLabel, levelName: levelName,
+    compute: compute, tickList: tickList, fmt: fmt, levelLabel: levelLabel, levelName: levelName,
     parseDate: parseDate, isoDay: isoDay, weekStart: weekStart, relDay: relDay
   };
   root.OctaveCore = api;

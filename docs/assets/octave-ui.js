@@ -143,6 +143,80 @@
     try { var s = window.localStorage; s.getItem('octave-test'); return s; } catch (e) { return null; }
   }
 
+  // ---- ticks: tasks, topics, reading items and finished steps, saved in this browser until the
+  // learner copies them into progress.js. Demo mode keeps them in memory only.
+  var TICK_KEY = 'octave-ticks', memTicks = null;
+  function emptyTicks() { return { v: 1, sets: {}, steps: {} }; }
+  function loadTicks() {
+    if (demo) return memTicks || (memTicks = emptyTicks());
+    var st = storage(), t = emptyTicks(), d = null;
+    try { d = JSON.parse((st && st.getItem(TICK_KEY)) || 'null'); } catch (e) { d = null; }
+    if (!d || typeof d !== 'object') return t;
+    Object.keys(d.sets || {}).forEach(function (k) {
+      if (/^\d+-(learn|build|topics|gear)$/.test(k) && Array.isArray(d.sets[k])) {
+        t.sets[k] = d.sets[k].filter(function (i) { return typeof i === 'number' && i === Math.floor(i) && i >= 0 && i < 100; });
+      }
+    });
+    Object.keys(d.steps || {}).forEach(function (k) {
+      // a date after today (a wrong clock, or a hand-edited value) is dropped
+      var ms = C.parseDate(d.steps[k]), n = new Date();
+      if (/^\d+-(learn|build|log|boss)$/.test(k) && !isNaN(ms) && ms <= Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) t.steps[k] = d.steps[k];
+    });
+    return t;
+  }
+  function saveTicks(t) {
+    if (demo) { memTicks = t; return true; }
+    var st = storage();
+    if (!st) return false;
+    try { st.setItem(TICK_KEY, JSON.stringify(t)); return true; } catch (e) { return false; }
+  }
+  function setTick(t, key, i, on) {
+    var set = (t.sets[key] || []).filter(function (x) { return x !== i; });
+    if (on) set.push(i);
+    t.sets[key] = set.sort(function (a, b) { return a - b; });
+  }
+  function hasTick(t, key, i) { return (t.sets[key] || []).indexOf(i) >= 0; }
+
+  // Stage 2's Learn tasks are the Ear gym targets: tick the ones already met
+  function syncEarTicks(s, t) {
+    var E = window.OctaveEar;
+    if (!E || demo) return false;
+    var met = E.targets(E.loadMemory(storage()));
+    var changed = false;
+    s.levels.forEach(function (lv) {
+      if (lv.steps.learn.page !== 'ear.html') return;
+      met.forEach(function (m, i) {
+        if (m.met && i < lv.steps.learn.tasks.length && !hasTick(t, lv.key + '-learn', i)) { setTick(t, lv.key + '-learn', i, true); changed = true; }
+      });
+    });
+    if (changed) saveTicks(t);
+    return changed;
+  }
+
+  // what's ticked here but not in progress.js yet, as lines to paste
+  function pending(s, t) {
+    var done = [], tasks = [];
+    function list(flags) { var out = []; flags.forEach(function (v, i) { if (v) out.push(i); }); return out; }
+    s.levels.forEach(function (lv) {
+      C.STEPS.forEach(function (k) {
+        var d = t.steps[lv.key + '-' + k];
+        if (d && !lv.steps[k].done && C.parseDate(d) <= C.parseDate(s.today)) done.push(progressLine(lv, k, d));
+      });
+      ['learn', 'build'].forEach(function (k) {
+        var st = lv.steps[k], key = lv.key + '-' + k;
+        if (st.done || t.steps[key]) return;
+        var merged = st.ticked.map(function (v, i) { return v || hasTick(t, key, i); });
+        if (merged.some(function (v, i) { return v && !st.ticked[i]; })) tasks.push('"' + key + '": [' + list(merged).join(', ') + '],');
+      });
+      if (!lv.cleared) {
+        var tk = lv.key + '-topics';
+        var mt = lv.topicTicked.map(function (v, i) { return v || hasTick(t, tk, i); });
+        if (mt.some(function (v, i) { return v && !lv.topicTicked[i]; })) tasks.push('"' + tk + '": [' + list(mt).join(', ') + '],');
+      }
+    });
+    return { done: done, tasks: tasks, count: done.length + tasks.length };
+  }
+
   // status lights shared by the pages
   var LEVEL_STATE = { cleared: ['green', 'Cleared'], current: ['accent', 'Now'], open: ['amber', 'Open'], locked: ['', 'Locked'] };
   var STEP_STATE = { done: ['green', 'Done'], now: ['accent', 'Now'], locked: ['', 'Locked'] };
@@ -191,6 +265,7 @@
 
   window.OctaveUI = {
     init: init, esc: esc, icon: icon, link: link, safeUrl: safeUrl, wireCopy: wireCopy, refreshDemoExit: refreshDemoExit, ICONS: ICONS,
-    storage: storage, led: led, levelStatus: levelStatus, stepLeds: stepLeds, nowStep: nowStep, progressLine: progressLine, WHERE: WHERE, STEP_STATE: STEP_STATE
+    storage: storage, loadTicks: loadTicks, saveTicks: saveTicks, setTick: setTick, hasTick: hasTick, syncEarTicks: syncEarTicks, pending: pending,
+    led: led, levelStatus: levelStatus, stepLeds: stepLeds, nowStep: nowStep, progressLine: progressLine, WHERE: WHERE, STEP_STATE: STEP_STATE
   };
 })();

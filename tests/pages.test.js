@@ -127,18 +127,60 @@ test('Stage page: odd ?stage values fall back to the current stage', () => {
   }
 });
 
-test('Stage page: shows the progress line for the step you are on, and locks later stages', () => {
+test('Stage page: Gear up reading list, cheat sheet and checks; later stages say which phase brings them', () => {
   const l = rendered('lesson.html', { search: '?stage=0' });
-  assert.match(l.html, /\{ level: 0, step: &quot;learn&quot;, date: &quot;\d{4}-\d{2}-\d{2}&quot; \},/);
+  assert.equal((l.html.match(/class="inset gear-item"/g) || []).length, 6);
+  assert.match(l.html, /0 of 6 read/);
+  assert.match(l.html, /<table class="cheat">/);
+  assert.match(l.html, /Octave: check stage 0/);
   assert.match(l.html, /href="learn\/00-studio\.html"/);
   assert.match(l.html, /In Logic Pro \(Mac\)/);
+  assert.match(l.html, /Nothing to save/);
   const later = rendered('lesson.html', { search: '?stage=4' });
   assert.match(later.html, /Locked: clear Stage 3 first/);
-  assert.match(later.html, /Phase 2/);
-  assert.doesNotMatch(later.html, /Copy line/);
+  assert.match(later.html, /reading list arrives with its phase/);
   const one = rendered('lesson.html', { search: '?stage=1&demo' });
   assert.match(one.html, /data-genre="rnb"/);
   assert.match(one.html, /Cleared on/);
+  assert.match(one.html, /I finished Learn <span class="lbl">saved · /);
+});
+
+const TICKS = JSON.stringify({ v: 1, sets: { '0-build': [0, 2], '0-topics': [1], '0-gear': [0], '0-learn': [0] }, steps: { '0-learn': '2026-12-10', '0-log': '2099-01-01' } });
+
+test('Stage page: ticks saved in this browser turn into lines for progress.js', () => {
+  const l = rendered('lesson.html', { search: '?stage=0', storage: { 'octave-ticks': TICKS } });
+  assert.match(l.html, /3 unsaved/);
+  assert.match(l.html, /\{ level: 0, step: &quot;learn&quot;, date: &quot;2026-12-10&quot; \},/);
+  assert.match(l.html, /&quot;0-build&quot;: \[0, 2\],/);
+  assert.match(l.html, /&quot;0-topics&quot;: \[1\],/);
+  assert.doesNotMatch(l.html, /&quot;0-learn&quot;: \[/, 'a step ticked as finished needs no task line');
+  assert.doesNotMatch(l.html, /2099/, 'a future date is not offered');
+  assert.match(l.html, /1 of 6 read/);
+  assert.match(l.html, /id="t-0-build-2" data-tick="0-build" data-i="2" checked/);
+  assert.match(l.html, /href="https:\/\/github\.com\/vireakpanhaccc\/project-code-octave\/edit\/main\/docs\/progress\.js"/);
+});
+
+test('Stage page: ticks already in progress.js are not offered again, and demo mode ignores saved ticks', () => {
+  const progress = { name: 'T', done: [{ level: 0, step: 'learn', date: '2026-12-10' }], tasks: { '0-build': [0, 2] } };
+  const l = rendered('lesson.html', { search: '?stage=0', storage: { 'octave-ticks': TICKS }, progress });
+  assert.match(l.html, /1 unsaved/);
+  assert.match(l.html, /&quot;0-topics&quot;: \[1\],/);
+  assert.match(l.html, /id="t-0-build-0" data-tick="0-build" data-i="0" checked disabled/);
+  const d = rendered('lesson.html', { search: '?stage=0&demo', storage: { 'octave-ticks': TICKS } });
+  assert.match(d.html, /0 unsaved/);
+});
+
+test('Stage page: Ear gym targets you have met tick Stage 2 Learn tasks', () => {
+  const mem = JSON.stringify({ v: 1, boxes: {}, history: { 'chords:easy': Array(20).fill(1) } });
+  const l = rendered('lesson.html', { search: '?stage=2', storage: { 'octave-ear': mem } });
+  assert.match(l.html, /&quot;2-learn&quot;: \[1\],/);
+  assert.match(l.html, /tick themselves when you hit each target/);
+});
+
+test('Home: points to unsaved ticks', () => {
+  const h = rendered('index.html', { storage: { 'octave-ticks': TICKS } });
+  assert.match(h.html, /3 ticked items not saved/);
+  assert.match(h.html, /href="lesson\.html\?stage=0#save"/);
 });
 
 test('Ear gym: picks drill and level from the address, with A/B keys for EQ', () => {

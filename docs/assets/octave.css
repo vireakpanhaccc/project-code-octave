@@ -161,6 +161,18 @@ main:focus { outline: none; }
 
 .wide-2 { display: flex; flex-direction: column; gap: 14px; }
 
+/* ticks (tasks, topics, reading, finished steps) */
+.tick { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; min-height: 36px; }
+.tick input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+.tick input:disabled { cursor: default; }
+.tick .lbl { margin-left: 4px; }
+.step-done { background: var(--inset); border-radius: 8px; padding: 10px 12px; font-weight: 700; }
+.gear-item { display: flex; flex-direction: column; gap: 6px; }
+.gear-item .links { padding-left: 32px; }
+.cheat { border-collapse: collapse; width: 100%; font-size: 14px; }
+.cheat th, .cheat td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--key-edge); }
+.cheat th { font-weight: 700; width: 42%; }
+
 @media (min-width: 900px) {
   .page { padding: 20px 24px 0; }
   .wide-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; align-items: start; }

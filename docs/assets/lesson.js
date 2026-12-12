@@ -1,5 +1,6 @@
-/* Project Code Octave: one stage. Learn, Build (with Logic and BandLab steps per genre), Log, Boss,
-   and the line to add to progress.js when a step is done. */
+/* Project Code Octave: one stage. Gear up (reading before Learn), Learn, Build (Logic and BandLab
+   steps per genre), Log and Boss, with tick boxes saved in this browser and a panel that turns
+   your ticks into lines for progress.js. */
 (function () {
   'use strict';
   var C = window.OctaveCore, UI = window.OctaveUI;
@@ -13,19 +14,44 @@
   if (!lv) { main.innerHTML = '<p class="module">No stages found in stages.js.</p>'; return; }
   document.title = 'Project Code Octave · ' + C.levelName(lv) + ': ' + lv.title;
 
+  var ticks = UI.loadTicks();
+  UI.syncEarTicks(s, ticks);
   var idx = s.levels.indexOf(lv);
   var prev = s.levels[idx - 1], next = s.levels[idx + 1];
   var GENRES = [['pop', 'Pop'], ['rnb', 'R&B'], ['rock', 'Indie rock']];
+  var store = UI.storage();
   var genre = 'pop';
-  try { genre = localStorage.getItem('octave-genre') || 'pop'; } catch (e) { /* private mode */ }
+  try { genre = (store && store.getItem('octave-genre')) || 'pop'; } catch (e) { /* blocked */ }
   if (!GENRES.some(function (g) { return g[0] === genre; })) genre = 'pop';
 
-  function tasks(st) {
+  // ---- one tick box. kind: learn, build, topics or gear
+  function tickBox(kind, i, text, official) {
+    var key = lv.key + '-' + kind, id = 't-' + key + '-' + i;
+    var stepSaved = (kind === 'learn' || kind === 'build') && lv.steps[kind].done;
+    var on = official || stepSaved || UI.hasTick(ticks, key, i);
+    var saved = official || stepSaved;
+    return '<label class="tick" for="' + id + '"><input type="checkbox" id="' + id + '" data-tick="' + key + '" data-i="' + i + '"' +
+      (on ? ' checked' : '') + (saved ? ' disabled' : '') + '><span>' + text + (saved && kind !== 'gear' ? '<span class="lbl">saved</span>' : '') + '</span></label>';
+  }
+
+  function taskList(st) {
     if (!st.tasks.length) return '';
-    return '<ul class="checks">' + st.tasks.map(function (t, i) {
-      var done = i < st.tasksDone;
-      return '<li>' + UI.led(done ? 'green' : '') + '<span>' + esc(t) + (done ? '<span class="sr"> (done)</span>' : '') + '</span></li>';
-    }).join('') + '</ul>';
+    var auto = st.key === 'learn' && st.page === 'ear.html';
+    return '<div>' + st.tasks.map(function (t, i) { return tickBox(st.key, i, esc(t), st.ticked[i]); }).join('') + '</div>' +
+      (auto ? '<p class="small muted">These tick themselves when you hit each target in the Ear gym.</p>' : '');
+  }
+
+  // "I finished this step" box
+  function stepBox(st) {
+    var key = lv.key + '-' + st.key, id = 's-' + key;
+    var label = st.key === 'boss' ? 'I beat the boss' : 'I finished ' + st.name;
+    if (st.done) {
+      return '<label class="tick step-done" for="' + id + '"><input type="checkbox" id="' + id + '" checked disabled><span>' + esc(label) +
+        ' <span class="lbl">saved · ' + esc(st.date) + '</span></span></label>';
+    }
+    var d = ticks.steps[key];
+    return '<label class="tick step-done" for="' + id + '"><input type="checkbox" id="' + id + '" data-step="' + key + '"' + (d ? ' checked' : '') + '><span>' + esc(label) +
+      (d ? ' <span class="lbl">ticked ' + esc(d) + ' · not saved yet</span>' : '') + '</span></label>';
   }
 
   function stepHead(st, id) {
@@ -35,14 +61,47 @@
       '<p class="lbl">' + esc(UI.WHERE[st.key]) + '</p>';
   }
 
+  function links(list) {
+    var items = (list || []).map(function (r) {
+      var url = p.safeUrl(r.url);
+      return url ? '<li><a class="link" href="' + esc(url) + '" rel="noopener">' + esc(r.label) + '</a></li>' : '';
+    }).join('');
+    return items ? '<ul class="links">' + items + '</ul>' : '';
+  }
+
+  // ---- Gear up: the reading list, a cheat sheet and check-yourself questions
+  function gear() {
+    var g = lv.src.gear;
+    if (!g) {
+      return '<section class="module" id="gear" aria-labelledby="gear-h"><h2 id="gear-h">Gear up</h2>' +
+        '<p class="small"><span class="chip">Phase ' + (lv.src.phase || 1) + '</span> This stage’s reading list arrives with its phase. For now, these free resources cover it:</p>' +
+        links(lv.resources) + '</section>';
+    }
+    var read = g.items.filter(function (it, i) { return UI.hasTick(ticks, lv.key + '-gear', i); }).length;
+    var items = g.items.map(function (it, i) {
+      return '<li class="inset gear-item">' + tickBox('gear', i, '<strong>' + esc(it.title) + '</strong>', false) +
+        '<div class="row" style="gap:6px;padding-left:32px"><span class="chip">' + esc(it.time) + '</span><span class="chip">' + esc(it.where) + '</span></div>' +
+        '<p class="small" style="padding-left:32px"><strong>Look for:</strong> ' + esc(it.look) + '</p>' + links(it.links) + '</li>';
+    }).join('');
+    var cheat = (g.cheat || []).map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+    var check = (g.check || []).map(function (q) { return '<li><span>' + esc(q) + '</span></li>'; }).join('');
+    return '<section class="module" id="gear" aria-labelledby="gear-h"><div class="between"><h2 id="gear-h">Gear up</h2><span class="lbl">' + read + ' of ' + g.items.length + ' read</span></div>' +
+      '<p class="small muted">Read these before Learn, in order. Tick each one when you’re done.</p>' +
+      '<ol class="stack" style="gap:8px">' + items + '</ol>' +
+      (cheat ? '<h3 class="lbl">Cheat sheet</h3><table class="cheat"><caption class="sr">Cheat sheet for ' + esc(C.levelName(lv)) + '</caption>' + cheat + '</table>' : '') +
+      (check ? '<h3 class="lbl">Check yourself</h3><ol class="steps-list">' + check + '</ol>' +
+        '<p class="small">Answer them to Claude in your own words. Say: <code>Octave: check stage ' + esc(lv.key) + '</code></p>' : '') +
+      '</section>';
+  }
+
   function learn() {
     var st = lv.steps.learn, phase = lv.src.phase || 1;
     var open = st.page && phase <= 1;
     return '<section class="module" id="learn" aria-labelledby="learn-h">' + stepHead(st, 'learn') +
-      (st.desc ? '<p>' + esc(st.desc) + '</p>' : '') + tasks(st) +
+      (st.desc ? '<p>' + esc(st.desc) + '</p>' : '') + taskList(st) +
       (open ? '<div class="keys"><a class="key main grow" href="' + esc(link(st.page)) + '">' + icon('play', 16) + 'Open the Learn page</a></div>'
         : '<p class="small"><span class="chip">Phase ' + phase + '</span> This Learn page is still being built.</p>') +
-      '</section>';
+      stepBox(st) + '</section>';
   }
 
   function build() {
@@ -57,9 +116,9 @@
     }
     var ways = how('In Logic Pro (Mac)', src.logic) + how('In BandLab (phone sketch)', src.bandlab);
     return '<section class="module" id="build" aria-labelledby="build-h">' + stepHead(st, 'build') +
-      (st.desc ? '<p>' + esc(st.desc) + '</p>' : '') + genres + tasks(st) +
+      (st.desc ? '<p>' + esc(st.desc) + '</p>' : '') + genres + taskList(st) +
       (ways ? '<div class="grid2">' + ways + '</div>' : '') +
-      '<p class="small muted">No Logic? GarageBand is free on the Mac, and its projects open in Logic later.</p></section>';
+      '<p class="small muted">No Logic? GarageBand is free on the Mac, and its projects open in Logic later.</p>' + stepBox(st) + '</section>';
   }
 
   function logEntry() {
@@ -72,48 +131,50 @@
     var st = lv.steps.log;
     return '<section class="module" id="log" aria-labelledby="log-h">' + stepHead(st, 'log') +
       '<p>Write a few lines in <code>LOG.md</code> in your own words. Short is fine; honest is better.</p>' +
-      '<pre class="code" id="log-text">' + esc(logEntry()) + '</pre>' +
+      '<pre class="code">' + esc(logEntry()) + '</pre>' +
       '<div class="row"><button type="button" class="key" id="copy-log">' + icon('copy', 16) + 'Copy entry</button><span class="small" id="copy-log-status" aria-live="polite"></span></div>' +
-      '</section>';
+      stepBox(st) + '</section>';
   }
 
   function boss() {
     var st = lv.steps.boss;
-    var locked = st.state === 'locked';
     return '<section class="module" id="boss" aria-labelledby="boss-h">' + stepHead(st, 'boss') +
       '<p><strong>' + lv.boss.questions + ' questions</strong> from Claude about this stage (pass with ' + lv.boss.pass + '), plus a check of your work: ' + esc(lv.boss.check) + '.</p>' +
-      (locked ? '<p class="small">' + icon('lock', 14) + ' Opens after Log. You can read ahead, but finish the steps first.</p>' : '') +
-      '<p class="small">To start, tell Claude: <code>Octave: boss battle stage ' + esc(lv.key) + '</code></p></section>';
+      (st.state === 'locked' && !st.done ? '<p class="small">' + icon('lock', 14) + ' Comes after Log. You can read ahead, but finish the steps first.</p>' : '') +
+      '<p class="small">To start, tell Claude: <code>Octave: boss battle stage ' + esc(lv.key) + '</code></p>' + stepBox(st) + '</section>';
   }
 
-  // the line to paste into progress.js for the step you're on
-  function record() {
-    var st = UI.nowStep(lv);
-    if (lv.cleared) {
-      return '<section class="module" aria-labelledby="rec-h"><h2 id="rec-h" class="lbl">Progress</h2><p>' + icon('check', 16) + ' Cleared on ' + esc(lv.clearedDate) + '. +' + lv.xpTotal + ' XP.</p></section>';
+  // ---- everything ticked here but not in progress.js yet, ready to paste
+  function savePanel() {
+    var pend = UI.pending(s, ticks);
+    var repo = p.safeUrl(window.OCTAVE_REPO);
+    var edit = repo ? repo.replace(/\/$/, '') + '/edit/main/docs/progress.js' : '';
+    var head = '<div class="between"><h2 id="save-h" class="lbl">Save your ticks</h2><span class="lbl">' + pend.count + ' unsaved</span></div>';
+    if (!pend.count) {
+      return '<section class="module" id="save" aria-labelledby="save-h">' + head +
+        '<p class="small">' + (p.demo ? 'Demo mode: ticks here are not kept.' : 'Nothing to save. Ticks stay in this browser until you copy them into <code>progress.js</code>; only saved steps earn XP.') + '</p></section>';
     }
-    if (!st) {
-      return '<section class="module" aria-labelledby="rec-h"><h2 id="rec-h" class="lbl">Progress</h2><p>' + icon('lock', 14) + ' Locked. ' +
-        (lv.requiresLevel ? 'Clear ' + esc(C.levelName(lv.requiresLevel)) + ': ' + esc(lv.requiresLevel.title) + ' first.' : '') + '</p></section>';
+    function block(id, title, lines) {
+      if (!lines.length) return '';
+      return '<h3 class="lbl">' + title + '</h3><pre class="code">' + esc(lines.join('\n')) + '</pre>' +
+        '<div class="row"><button type="button" class="key" id="' + id + '">' + icon('copy', 16) + 'Copy</button><span class="small" id="' + id + '-status" aria-live="polite"></span></div>';
     }
-    var line = UI.progressLine(lv, st.key, s.today);
-    return '<section class="module" aria-labelledby="rec-h"><h2 id="rec-h" class="lbl">Finished ' + esc(st.name) + '?</h2>' +
-      '<p class="small">Add this line to the <code>done</code> list in <code>docs/progress.js</code> (change the date if you finished another day):</p>' +
-      '<pre class="code">' + esc(line) + '</pre>' +
-      '<div class="row"><button type="button" class="key" id="copy-line">' + icon('copy', 16) + 'Copy line</button><span class="small" id="copy-line-status" aria-live="polite"></span></div></section>';
+    return '<section class="module" id="save" aria-labelledby="save-h">' + head +
+      (p.demo ? '<p class="small">Demo mode: these ticks are not kept.</p>' : '') +
+      '<p class="small">These are ticked here but not saved yet (all stages). Save them so they count and show on every device:</p>' +
+      '<ol class="steps-list small">' +
+      '<li><span>Open <code>docs/progress.js</code>' + (edit ? ' <a class="link" href="' + esc(edit) + '" rel="noopener">on GitHub</a> (works on a phone) or' : '') + ' on your Mac.</span></li>' +
+      (pend.done.length ? '<li><span>Paste the finished steps inside <code>done: [ ]</code>.</span></li>' : '') +
+      (pend.tasks.length ? '<li><span>Paste the tasks inside <code>tasks: { }</code>. If a line with the same name is there, replace it.</span></li>' : '') +
+      '<li><span>Commit. The site updates in a minute or two.</span></li></ol>' +
+      block('copy-done', 'Finished steps', pend.done) + block('copy-tasks', 'Ticked tasks', pend.tasks) + '</section>';
   }
 
   function topics() {
-    var items = lv.topics.map(function (t, i) {
-      var done = i < lv.topicsDone;
-      return '<li>' + UI.led(done ? 'green' : '') + '<span>' + esc(t) + '</span></li>';
-    }).join('');
-    var res = lv.resources.map(function (r) {
-      var url = p.safeUrl(r.url);
-      return url ? '<li><a class="link" href="' + esc(url) + '" rel="noopener">' + esc(r.label) + '</a></li>' : '';
-    }).join('');
-    return '<section class="module" aria-labelledby="topics-h"><h2 id="topics-h" class="lbl">Topics · ' + lv.topicsDone + ' of ' + lv.topics.length + '</h2>' +
-      '<ul class="checks">' + items + '</ul>' + (res ? '<h3 class="lbl">Free resources</h3><ul class="links">' + res + '</ul>' : '') + '</section>';
+    var items = lv.topics.map(function (t, i) { return tickBox('topics', i, esc(t), lv.topicTicked[i]); }).join('');
+    var ticked = lv.topics.filter(function (t, i) { return lv.topicTicked[i] || UI.hasTick(ticks, lv.key + '-topics', i); }).length;
+    return '<section class="module" aria-labelledby="topics-h"><h2 id="topics-h" class="lbl">Topics · ' + ticked + ' of ' + lv.topics.length + '</h2>' +
+      '<p class="small muted">Tick a topic when you could explain it to a bandmate.</p>' + items + '</section>';
   }
 
   function header() {
@@ -122,6 +183,7 @@
       '<div class="between"><h1 id="stage-h">' + esc(lv.title) + '</h1>' + UI.levelStatus(lv) + '</div>' +
       '<p class="muted">' + esc(lv.tagline) + '</p>' + UI.stepLeds(lv) +
       '<p class="lbl">' + lv.xpTotal + ' XP total · ' + lv.xpEarned + ' earned</p>' +
+      (lv.cleared ? '<p class="small">' + icon('check', 14) + ' Cleared on ' + esc(lv.clearedDate) + '.</p>' : '') +
       (locked && lv.requiresLevel ? '<p class="small inset">' + icon('lock', 14) + ' Locked: clear ' + esc(C.levelName(lv.requiresLevel)) + ' first. You can still read ahead.</p>' : '') +
       '</section>';
   }
@@ -134,22 +196,45 @@
       '<a class="key" href="' + esc(link('map.html', { stage: lv.key })) + '">' + icon('rack', 16) + 'All</a>' + k(next, 'Stage ' + (next && next.key), 'arrow') + '</div>';
   }
 
-  main.innerHTML = header() + '<div class="wide-2"><div class="stack">' + learn() + build() + log() + boss() + '</div>' +
-    '<div class="stack">' + record() + topics() + '</div></div>' + pager();
+  function render(focusId) {
+    main.innerHTML = header() + '<div class="wide-2"><div class="stack">' + gear() + learn() + build() + log() + boss() + '</div>' +
+      '<div class="stack">' + savePanel() + topics() + '</div></div>' + pager();
+    wire();
+    if (focusId) { var el = document.getElementById(focusId); if (el && el.focus) el.focus(); }
+  }
 
-  UI.wireCopy('copy-log', logEntry(), 'copy-log-status');
-  var st = UI.nowStep(lv);
-  if (st && !lv.cleared) UI.wireCopy('copy-line', UI.progressLine(lv, st.key, s.today), 'copy-line-status');
-
-  // genre keys swap the genre line and remember the choice
-  var src = lv.src.build || {};
-  Array.prototype.forEach.call(main.querySelectorAll('[data-genre]'), function (btn) {
-    btn.addEventListener('click', function () {
-      genre = btn.getAttribute('data-genre');
-      try { localStorage.setItem('octave-genre', genre); } catch (e) { /* private mode */ }
-      Array.prototype.forEach.call(main.querySelectorAll('[data-genre]'), function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
-      var line = document.getElementById('genre-line');
-      if (line) line.textContent = (src.genres && src.genres[genre]) || '';
+  function wire() {
+    UI.wireCopy('copy-log', logEntry(), 'copy-log-status');
+    var pend = UI.pending(s, ticks);
+    UI.wireCopy('copy-done', pend.done.join('\n'), 'copy-done-status');
+    UI.wireCopy('copy-tasks', pend.tasks.join('\n'), 'copy-tasks-status');
+    Array.prototype.forEach.call(main.querySelectorAll('[data-tick]'), function (box) {
+      box.addEventListener('change', function () {
+        UI.setTick(ticks, box.getAttribute('data-tick'), Number(box.getAttribute('data-i')), box.checked);
+        UI.saveTicks(ticks);
+        render(box.id);
+      });
     });
-  });
+    Array.prototype.forEach.call(main.querySelectorAll('[data-step]'), function (box) {
+      box.addEventListener('change', function () {
+        var key = box.getAttribute('data-step');
+        if (box.checked) ticks.steps[key] = s.today; else delete ticks.steps[key];
+        UI.saveTicks(ticks);
+        render(box.id);
+      });
+    });
+    // genre keys swap the genre line and remember the choice
+    var src = lv.src.build || {};
+    Array.prototype.forEach.call(main.querySelectorAll('[data-genre]'), function (btn) {
+      btn.addEventListener('click', function () {
+        genre = btn.getAttribute('data-genre');
+        try { if (store) store.setItem('octave-genre', genre); } catch (e) { /* blocked */ }
+        Array.prototype.forEach.call(main.querySelectorAll('[data-genre]'), function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        var line = document.getElementById('genre-line');
+        if (line) line.textContent = (src.genres && src.genres[genre]) || '';
+      });
+    });
+  }
+
+  render();
 })();

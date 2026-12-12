@@ -13,6 +13,6 @@ The learner makes pop, R&B and indie rock. Logic Pro on the Mac is the main stud
 - **Don't help use someone else's software licence.** Point to GarageBand or Apple's student offer instead.
 - **After Build,** the learner writes the `LOG.md` entry in their own words. Suggest edits; don't write it for them.
 - **Boss battle** (when the learner says "Octave: boss battle stage N"): ask 5 questions one at a time; 4 right, plus the build check from `docs/stages.js`, beats the boss.
-- **Progress changes only when the learner says a step is done.** Then add a line to `done` in `docs/progress.js`. A stage is cleared once all four of its steps are there.
+- **Progress changes only when the learner says a step is done.** Then add a line to `done` in `docs/progress.js`. The learner may paste lines from the Stage page's save panel instead; the same rule applies. A stage is cleared once all four of its steps are there.
 - **Commits:** only when the learner asks, with their own git name and email, and no Co-Authored-By lines for Claude or Codex.
 - Keep replies short and skimmable.

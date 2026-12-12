@@ -99,6 +99,26 @@ test('ticked tasks and topics count only up to the list length', () => {
   assert.equal(s.levels[0].topicsDone, 2);
 });
 
+test('ticked tasks can be a list of positions; bad positions are ignored', () => {
+  const s = run([], { '0-build': [0, 2, 9, -1, 'x', 1.5], '0-topics': [3] });
+  assert.deepEqual(s.levels[0].steps.build.ticked, [true, false, true]);
+  assert.equal(s.levels[0].steps.build.tasksDone, 2);
+  assert.deepEqual(s.levels[0].topicTicked, [false, false, false, true]);
+});
+
+test('Gear up lists: Phase 1 stages have reading items with time, place, what to look for and https links', () => {
+  for (const s of STAGES.filter(x => x.phase === 1)) {
+    assert.ok(s.gear && s.gear.items.length >= 3, `stage ${s.id} gear`);
+    for (const it of s.gear.items) {
+      assert.ok(it.title && it.time && it.where && it.look, `stage ${s.id}: ${it.title}`);
+      assert.ok(it.links.length >= 1, `stage ${s.id}: ${it.title} links`);
+      for (const l of it.links) assert.match(l.url, /^https:\/\//, `stage ${s.id}: ${l.label}`);
+    }
+    assert.ok(s.gear.cheat.every(r => r.length === 2 && r[0] && r[1]), `stage ${s.id} cheat rows`);
+    assert.ok(s.gear.check.length >= 3, `stage ${s.id} check questions`);
+  }
+});
+
 test('ranks climb with XP up to Headliner', () => {
   const done = [];
   for (let i = 0; i < 10; i++) done.push(...all(i, ['2026-11-0' + 1, '2026-11-02', '2026-11-03', '2026-11-04']));

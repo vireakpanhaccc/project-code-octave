@@ -5,6 +5,9 @@
   var p = UI.init('home');
   var s = p.state, esc = p.esc, icon = p.icon, link = p.link;
   var main = document.getElementById('main');
+  var ticks = UI.loadTicks();
+  UI.syncEarTicks(s, ticks);
+  var pend = UI.pending(s, ticks);
 
   // ---- LCD: rank and XP toward the next rank
   function lcd() {
@@ -71,7 +74,14 @@
       '<span class="lbl">' + esc(C.levelName(cur)) + ' · ' + esc(cur.branch || '') + '</span>' +
       '<h2 id="now-h">' + esc(cur.title) + '</h2>' +
       (st ? '<p class="small"><strong>Now: ' + esc(st.name) + (st.title !== st.name ? ' · ' + esc(st.title) : '') + '</strong><br><span class="muted">' + st.xp + ' XP · ' + esc(UI.WHERE[st.key]) + '</span></p>' : '') +
-      UI.stepLeds(cur) + '</div></div></section>';
+      UI.stepLeds(cur) + '</div></div>' + unsaved(cur) + '</section>';
+  }
+
+  // ticks waiting to be copied into progress.js
+  function unsaved(cur) {
+    if (!pend.count) return '';
+    return '<p class="small inset">' + UI.led('amber') + ' ' + pend.count + ' ticked item' + (pend.count === 1 ? '' : 's') + ' not saved to <code>progress.js</code> yet. ' +
+      '<a class="link" href="' + esc(link('lesson.html', { stage: cur.key }) + '#save') + '">Save them</a></p>';
   }
 
   // ---- skill faders

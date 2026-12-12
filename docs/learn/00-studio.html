@@ -126,7 +126,7 @@
   var seen = {}, mode = 'explore', qi = 0, firstTry = 0, tried = false;
   var studio = document.getElementById('studio');
   var info = document.getElementById('info');
-  var tasks = L.tasks(document.getElementById('tasks'), ['Play the studio map to the end', 'Find each of the five areas in Logic']);
+  var tasks = L.tasks(document.getElementById('tasks'), ['Play the studio map to the end', 'Find each of the five areas in Logic'], 0);
 
   function leds() {
     var n = Object.keys(seen).length;

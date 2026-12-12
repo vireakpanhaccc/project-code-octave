@@ -5,6 +5,7 @@
   var p = UI.init('stages');
   var s = p.state, esc = p.esc, icon = p.icon, link = p.link;
   var main = document.getElementById('main');
+  var ticks = UI.loadTicks();
 
   // which unit starts open: ?stage=N if it exists, otherwise the current one
   var want = p.param('stage');
@@ -12,7 +13,7 @@
 
   function topics(lv) {
     return '<ul class="checks">' + lv.topics.map(function (t, i) {
-      var done = i < lv.topicsDone;
+      var done = lv.topicTicked[i] || UI.hasTick(ticks, lv.key + '-topics', i);
       return '<li>' + UI.led(done ? 'green' : '') + '<span>' + esc(t) + (done ? '<span class="sr"> (done)</span>' : '') + '</span></li>';
     }).join('') + '</ul>';
   }
@@ -45,7 +46,7 @@
       UI.stepLeds(lv) +
       (note ? '<p class="small">' + icon('lock', 14) + ' ' + esc(note) + '</p>' : '') +
       (!ready ? '<p class="small"><span class="chip">Phase ' + phase + '</span> Its Learn page is still being built.</p>' : '') +
-      '<div class="grid2"><div class="stack" style="gap:8px"><h3 class="lbl">Topics · ' + lv.topicsDone + ' of ' + lv.topics.length + '</h3>' + topics(lv) + '</div>' +
+      '<div class="grid2"><div class="stack" style="gap:8px"><h3 class="lbl">Topics · ' + lv.topics.filter(function (t, i) { return lv.topicTicked[i] || UI.hasTick(ticks, lv.key + '-topics', i); }).length + ' of ' + lv.topics.length + '</h3>' + topics(lv) + '</div>' +
       '<div class="stack" style="gap:8px"><h3 class="lbl">Steps · ' + lv.xpEarned + ' of ' + lv.xpTotal + ' XP</h3>' + steps(lv) + '</div></div>' +
       '<p class="small"><strong>Boss: ' + esc(lv.boss.name) + '.</strong> ' + esc(lv.boss.check) + '.</p>' +
       resources(lv) +

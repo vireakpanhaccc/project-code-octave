@@ -5,7 +5,7 @@ Each phase ends with the tests passing (`node --test tests/*.test.js`), a check 
 
 | Phase | What ships | Stages it opens up | Status |
 |---|---|---|---|
-| 1 | The Console site, Ear gym, Songs tracker, and the first three stages | 0 Your studio · 1 Beats, notes and chords · 2 Ears on | Built, not published |
+| 1 | The Console site, Ear gym, Songs tracker, and the first three stages | 0 Your studio · 1 Beats, notes and chords · 2 Ears on | Live |
 | 2 | Songwriting and production | 3 Songwriting · 4 Production | Planned |
 | 3 | Mixing and mastering | 5 Mixing · 6 Mastering | Planned |
 | 4 | Release, rights and growing an audience | 7 Release · 8 Rights and money · 9 Grow | Planned |
@@ -15,6 +15,8 @@ All ten stages are already listed in `docs/stages.js`, so the Stages page shows 
 ## Phase 1: the console and the first three stages
 
 - **Engine** reused from Project Code Zeta: XP, five ranks (Bedroom Producer, Open Mic, Local Act, Touring, Headliner), weekly streak, badges and unlocks, worked out from `docs/progress.js`.
+- **Gear up** on each Stage page: an ordered reading list (time, phone or Mac, what to look for), a cheat sheet and check-yourself questions.
+- **Tick to save**: tick reading, tasks and finished steps on the page. Ticks are kept in the browser, and the Stage page gathers them into the lines to paste into `docs/progress.js`.
 - **Pages** in the Console style, light and dark: Home, Stages, Stage (lesson), Ear gym, Songs. `?demo` on any page shows sample progress.
 - **Ear gym:** intervals, chord quality and EQ bands, each at three levels. Missed answers come back more often. Scores stay in the browser.
 - **Songs tracker:** every song from idea to release, read from `docs/songs.js`, with the next step for each.

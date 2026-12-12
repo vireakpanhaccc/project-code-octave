@@ -34,7 +34,7 @@ Add `?demo` to any page address to see it filled with sample progress.
 ## Using it
 
 1. Open `docs/index.html` in a browser, or serve the folder: `npx http-server docs`.
-2. When you finish a step, add a line to `docs/progress.js`, for example `{ level: 0, step: "learn", date: "2026-12-14" },`. The Stage page gives you the exact line to copy.
+2. When you finish a step, add a line to `docs/progress.js`, for example `{ level: 0, step: "learn", date: "2026-12-14" },`. Or tick things off on the Stage page: it keeps your ticks in this browser and gathers them into the lines to paste, with a link to edit the file on GitHub.
 3. Add your songs to `docs/songs.js`. Audio files stay in your own storage.
 
 Run the tests with `node --test tests/*.test.js`.

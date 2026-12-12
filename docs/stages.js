@@ -6,6 +6,8 @@
 // requires: the stage that must be cleared first (null = open from the start).
 // branch: which skill fader the stage moves (Ear, Write, Produce, Mix, Business).
 // phase: the build phase that adds the stage's Learn page (see PHASES.md).
+// gear: the "Gear up" list to read before Learn: items (title, time, where, what to look for, links),
+// a cheat sheet of [thing, how] rows, and check-yourself questions to answer to Claude.
 // Links checked on 2026-12-11. Logic steps follow Apple's Logic Pro 13 User Guide (PDF, read
 // 2026-12-11). BandLab's help centre blocks automated checks, so its link was not verified.
 
@@ -27,6 +29,42 @@ window.OCTAVE_STAGES = [
       { label: "Learning Music (Ableton, free, interactive)", url: "https://learningmusic.ableton.com/" },
       { label: "Safe listening (World Health Organization)", url: "https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening" }
     ],
+    gear: {
+      items: [
+        { title: "Logic's main window and its areas", time: "15 min", where: "phone", look: "For each page, match it to one of the five studio areas, and note how you open it.", links: [
+          { label: "Main window interface", url: "https://support.apple.com/guide/logicpro/main-window-interface-lgcpe9cc403a/mac" },
+          { label: "Tracks area interface", url: "https://support.apple.com/guide/logicpro/tracks-area-interface-lgcpe9cc3f60/mac" },
+          { label: "Browser interface", url: "https://support.apple.com/guide/logicpro/browser-interface-lgcpe9cc40af/mac" },
+          { label: "Mixer interface", url: "https://support.apple.com/guide/logicpro/mixer-interface-lgcpe9cc43f6/mac" },
+          { label: "Piano Roll Editor interface", url: "https://support.apple.com/guide/logicpro/piano-roll-editor-interface-lgcpc788b136/mac" }] },
+        { title: "Making a project", time: "15 min", where: "phone", look: "The steps you'll follow in Build: a new project, tracks, tempo, then save.", links: [
+          { label: "Logic Pro project basics", url: "https://support.apple.com/guide/logicpro/logic-pro-project-basics-lgcpe9cc47b2/mac" },
+          { label: "Create projects", url: "https://support.apple.com/guide/logicpro/create-projects-lgcpce0f09d9/mac" },
+          { label: "Create tracks", url: "https://support.apple.com/guide/logicpro/create-tracks-lgcpff5da064/mac" },
+          { label: "Set the project tempo", url: "https://support.apple.com/guide/logicpro/set-the-project-tempo-lgcpce0ff024/mac" },
+          { label: "Save projects", url: "https://support.apple.com/guide/logicpro/save-projects-lgcpce128e82/mac" }] },
+        { title: "Exporting (bouncing)", time: "5 min", where: "phone", look: "The menu path and the file type. Your boss check is an exported file.", links: [
+          { label: "Bounce a project to an audio file", url: "https://support.apple.com/guide/logicpro/bounce-a-project-to-an-audio-file-lgcp785a41c3/mac" }] },
+        { title: "Safe listening", time: "5 min", where: "phone", look: "The weekly limits, and the 60% volume rule. It applies to every session from now on.", links: [
+          { label: "Safe listening (WHO)", url: "https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening" }] },
+        { title: "BandLab Studio on your phone", time: "10 min", where: "phone app", look: "BandLab's help site blocks automated checks, so explore the app itself: find record, loops, the mixer and export.", links: [
+          { label: "BandLab Help Center", url: "https://help.bandlab.com/" }] },
+        { title: "Make music in the browser", time: "10 min", where: "phone or Mac", look: "Just Get started, for the feel. Save the Beats chapter for Stage 1.", links: [
+          { label: "Ableton Learning Music: Get started", url: "https://learningmusic.ableton.com/index.html" }] }
+      ],
+      cheat: [
+        ["Find sounds, loops, one-shots", "The Browser: Browser button, or press B"],
+        ["Open the Mixer", "Mixer button, or press X"],
+        ["Edit notes", "Double-click a MIDI region, or the Editors button"],
+        ["New project", "File > New (Shift-Command-N)"],
+        ["Add tracks", "Track > New Tracks"],
+        ["Set the tempo", "The Tempo field in the LCD"],
+        ["Export", "File > Bounce > Project or Section"],
+        ["Virtual band members", "Session Players: Drummer, Bass Player, Keyboard Player"],
+        ["Safe listening (WHO)", "80 dB for up to 40 hours a week; 90 dB only 4 hours. Keep volume at 60% or less"]
+      ],
+      check: ["Where would you find a piano sound in Logic, and what's the quickest way to open it?", "What's the difference between the Tracks area and the Mixer?", "What does bouncing do, and which menu is it in?", "What's the safe weekly limit at 80 dB?"]
+    },
     learn: {
       title: "Every studio has five areas",
       desc: "Tap around a simple studio map and find where tracks, the timeline, the mixer, the library and the editor live.",
@@ -56,6 +94,41 @@ window.OCTAVE_STAGES = [
       { label: "musictheory.net lessons", url: "https://www.musictheory.net/lessons" },
       { label: "Hooktheory TheoryTab: chords of real songs", url: "https://www.hooktheory.com/theorytab" }
     ],
+    gear: {
+      items: [
+        { title: "Beats and tempo", time: "20 min", where: "phone or Mac", look: "How tempo changes the feel, and what a backbeat is.", links: [
+          { label: "Ableton Learning Music: Beats", url: "https://learningmusic.ableton.com/make-beats/make-beats.html" }] },
+        { title: "Notes, scales and chords by ear", time: "25 min", where: "phone or Mac", look: "How major and minor sound different. The 1-5-6-4 lesson is the pop loop you'll build.", links: [
+          { label: "Ableton Learning Music: Notes and scales", url: "https://learningmusic.ableton.com/notes-and-scales/notes-and-scales.html" },
+          { label: "Ableton Learning Music: Chords", url: "https://learningmusic.ableton.com/chords/chords.html" }] },
+        { title: "The theory behind it", time: "30 min", where: "phone", look: "Half and whole steps, the major scale pattern, and why the vi chord is minor.", links: [
+          { label: "Measures and Time Signature", url: "https://www.musictheory.net/lessons/12" },
+          { label: "Steps and Accidentals", url: "https://www.musictheory.net/lessons/20" },
+          { label: "The Major Scale", url: "https://www.musictheory.net/lessons/21" },
+          { label: "Introduction to Chords", url: "https://www.musictheory.net/lessons/40" },
+          { label: "Diatonic Triads", url: "https://www.musictheory.net/lessons/43" },
+          { label: "Roman Numeral Analysis: Triads", url: "https://www.musictheory.net/lessons/44" }] },
+        { title: "Progressions in real songs", time: "10 min", where: "phone", look: "Find two songs in your genre that use I–V–vi–IV or something close.", links: [
+          { label: "Hooktheory: popular chord progressions", url: "https://www.hooktheory.com/theorytab/popular-chord-progressions" },
+          { label: "Hooktheory: chord progression explorer", url: "https://www.hooktheory.com/trends" }] },
+        { title: "Beats and chords in Logic", time: "20 min", where: "phone", look: "Two ways to make a beat (Step Sequencer or the Drummer), and how to turn 4 bars into 60 seconds.", links: [
+          { label: "Step Sequencer overview", url: "https://support.apple.com/guide/logicpro/step-sequencer-overview-lgcp39acefc9/mac" },
+          { label: "Session Players overview", url: "https://support.apple.com/guide/logicpro/session-players-overview-lgcpbf624405/mac" },
+          { label: "Piano Roll: Add notes", url: "https://support.apple.com/guide/logicpro/add-notes-lgcpa904cb3a/mac" },
+          { label: "Loop regions", url: "https://support.apple.com/guide/logicpro/loop-regions-lgcpf7c0e0db/mac" },
+          { label: "Repeat regions", url: "https://support.apple.com/guide/logicpro/repeat-regions-lgcpe51317b6/mac" }] }
+      ],
+      cheat: [
+        ["One bar of 4/4", "4 beats = 16 steps (sixteenth notes)"],
+        ["Tempo", "Beats per minute: 120 BPM is 2 beats a second"],
+        ["Major scale", "W W H W W W H (whole and half steps)"],
+        ["Major chord", "Root, +4 half steps, +3 more"],
+        ["Minor chord", "Root, +3 half steps, +4 more"],
+        ["Chords in C major", "I C · ii Dm · iii Em · IV F · V G · vi Am"],
+        ["Genre loops", "Pop I–V–vi–IV · R&B Imaj7–vi7–ii7–V7 · Indie rock I–IV–vi–V"]
+      ],
+      check: ["How many sixteenth-note steps are in one bar of 4/4?", "Spell the G major scale.", "Which one note is different between a C major and a C minor chord?", "What are the chords of I–V–vi–IV in C?"]
+    },
     learn: {
       title: "Build a groove and a progression",
       desc: "Program a beat, find the major scale on a keyboard, stack chords and play a four-chord progression, guessing before each sound.",
@@ -89,6 +162,36 @@ window.OCTAVE_STAGES = [
       { label: "musictheory.net ear-training exercises", url: "https://www.musictheory.net/exercises" },
       { label: "Learning Synths (Ableton): hear what sound is made of", url: "https://learningsynths.ableton.com/" }
     ],
+    gear: {
+      items: [
+        { title: "Extra ear reps", time: "10 min a day", where: "phone", look: "The same skills as the Ear gym with different sounds. Pick the intervals you're practising.", links: [
+          { label: "musictheory.net: Interval Ear Training", url: "https://www.musictheory.net/exercises/ear-interval" },
+          { label: "musictheory.net: Chord Ear Training", url: "https://www.musictheory.net/exercises/ear-chord" }] },
+        { title: "Interval names", time: "15 min", where: "phone", look: "Why a 3rd can be major or minor, and how half steps decide the name.", links: [
+          { label: "Generic Intervals", url: "https://www.musictheory.net/lessons/30" },
+          { label: "Specific Intervals", url: "https://www.musictheory.net/lessons/31" }] },
+        { title: "Chord colours", time: "10 min", where: "phone", look: "The 7th chords R&B leans on: major 7th, minor 7th and dominant 7th.", links: [
+          { label: "Seventh Chords", url: "https://www.musictheory.net/lessons/45" }] },
+        { title: "What frequencies sound like", time: "15 min", where: "Mac (needs a recent browser)", look: "Play with the filter: cutting highs or lows is the same idea as the EQ drill.", links: [
+          { label: "Ableton Learning Synths", url: "https://learningsynths.ableton.com/" }] },
+        { title: "Reference listening in Logic", time: "15 min", where: "phone", look: "Bring a song in, loop a section, and line up the metronome to find its tempo.", links: [
+          { label: "Import media files", url: "https://support.apple.com/guide/logicpro/import-media-files-lgcp71b8397b/mac" },
+          { label: "Loop regions", url: "https://support.apple.com/guide/logicpro/loop-regions-lgcpf7c0e0db/mac" },
+          { label: "Use the metronome", url: "https://support.apple.com/guide/logicpro/use-the-metronome-lgcp0534986f/mac" },
+          { label: "Tempo overview", url: "https://support.apple.com/guide/logicpro/tempo-overview-lgcp3c2e8ef9/mac" }] }
+      ],
+      cheat: [
+        ["Minor 3rd · Major 3rd", "3 half steps (darker) · 4 half steps (brighter)"],
+        ["Perfect 5th · Octave", "7 half steps (open, power-chord sound) · 12 (same note, higher)"],
+        ["Bass, about 20–250 Hz", "Weight and boom"],
+        ["Low mids, about 250–500 Hz", "Warmth, or mud when there's too much"],
+        ["Mids, about 500 Hz–2 kHz", "Body; can sound boxy or honky"],
+        ["Upper mids, about 2–6 kHz", "Presence and bite; harsh when overdone"],
+        ["Highs, about 6 kHz and up", "Air and sizzle, or hiss"],
+        ["Stage 2 targets", "80% intervals (medium), 80% chords (easy), 70% EQ (easy), over your last 20"]
+      ],
+      check: ["Which interval is 7 half steps?", "A vocal sounds boxy and muddy. Which range would you check first?", "What makes a chord a dominant 7th?"]
+    },
     learn: {
       title: "Ear gym",
       desc: "Short drills in the browser: intervals, chord quality and which EQ band was boosted. Missed answers come back more often.",

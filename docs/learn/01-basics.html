@@ -132,7 +132,7 @@
   L.header(1, 'Beats, notes and chords');
   var canPlay = !!(A && A.supported());
   if (!canPlay) document.getElementById('no-audio').hidden = false;
-  var tasks = L.tasks(document.getElementById('tasks'), ['Program a beat in the step grid', 'Build a major and a minor chord', 'Play a four-chord progression']);
+  var tasks = L.tasks(document.getElementById('tasks'), ['Program a beat in the step grid', 'Build a major and a minor chord', 'Play a four-chord progression'], 1);
   var ticked = {};
   function tick(i) {
     if (ticked[i]) return;
