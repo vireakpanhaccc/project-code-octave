@@ -39,6 +39,15 @@ Add `?demo` to any page address to see it filled with sample progress.
 
 Run the tests with `node --test tests/*.test.js`.
 
+## Sounds
+
+The Learn pages and the Ear gym play real instrument samples, which load in the background. Until they're ready, or if they can't load, simple tones play instead.
+
+- **Piano:** [Salamander Grand Piano](https://github.com/Tonejs/audio/tree/master/salamander) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Trimmed, made mono and levelled.
+- **Drums:** kick, snare and hi-hat from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL), CC0.
+
+Full details and the changes made are in [docs/audio/CREDITS.md](docs/audio/CREDITS.md).
+
 ## Free resources it points to
 
 [Ableton Learning Music](https://learningmusic.ableton.com/) · [Ableton Learning Synths](https://learningsynths.ableton.com/) · [musictheory.net](https://www.musictheory.net/) · [Hooktheory TheoryTab](https://www.hooktheory.com/theorytab) · [Cambridge-MT multitracks](https://cambridge-mt.com/ms/) · [Berklee free courses](https://www.berklee.edu/berklee-moocs) · Spotify for Artists help pages on [loudness](https://support.spotify.com/artists/article/loudness-normalization/), [pitching](https://support.spotify.com/artists/article/pitching-music-to-playlist-editors/) and [royalties](https://artists.spotify.com/royalties-guide).

@@ -183,6 +183,17 @@ test('Home: points to unsaved ticks', () => {
   assert.match(h.html, /href="lesson\.html\?stage=0#save"/);
 });
 
+test('Ear gym: the EQ drill offers a band loop or pink noise, and remembers the choice', () => {
+  const e = rendered('ear.html', { search: '?drill=eq' });
+  assert.match(e.html, /data-eqsrc="music" aria-pressed="true">Band loop/);
+  assert.match(e.html, /data-eqsrc="noise" aria-pressed="false">Pink noise/);
+  assert.match(e.html, /Alexander Holm/);
+  const n = rendered('ear.html', { search: '?drill=eq', storage: { 'octave-eq-source': 'noise' } });
+  assert.match(n.html, /data-eqsrc="noise" aria-pressed="true"/);
+  const i = rendered('ear.html', { search: '?drill=intervals' });
+  assert.doesNotMatch(i.html, /data-eqsrc/);
+});
+
 test('Ear gym: picks drill and level from the address, with A/B keys for EQ', () => {
   const e = rendered('ear.html', { search: '?drill=eq&level=hard' });
   assert.match(e.html, /data-drill="eq" aria-pressed="true"/);

@@ -16,6 +16,7 @@ All ten stages are already listed in `docs/stages.js`, so the Stages page shows 
 
 - **Engine** reused from Project Code Zeta: XP, five ranks (Bedroom Producer, Open Mic, Local Act, Touring, Headliner), weekly streak, badges and unlocks, worked out from `docs/progress.js`.
 - **Gear up** on each Stage page: an ordered reading list (time, phone or Mac, what to look for), a cheat sheet and check-yourself questions.
+- **Real instrument sounds**: a sampled grand piano and acoustic drums on the Learn pages and in the Ear gym, and a band loop for the EQ drill (pink noise is still there as an option). Simple tones play until the samples load, or if they can't. Credits in `docs/audio/CREDITS.md`.
 - **Tick to save**: tick reading, tasks and finished steps on the page. Ticks are kept in the browser, and the Stage page gathers them into the lines to paste into `docs/progress.js`.
 - **Pages** in the Console style, light and dark: Home, Stages, Stage (lesson), Ear gym, Songs. `?demo` on any page shows sample progress.
 - **Ear gym:** intervals, chord quality and EQ bands, each at three levels. Missed answers come back more often. Scores stay in the browser.

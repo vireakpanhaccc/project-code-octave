@@ -13,6 +13,11 @@
   var level = E.isLevel(p.param('level')) ? p.param('level') : 'easy';
   var q = null, answered = false, lastAnswer = null, asked = 0;
   var canPlay = !!(A && A.supported());
+  // EQ drill sound: a short band loop (default) or pink noise; remembered in this browser, not in demo mode
+  var eqSrc = 'music';
+  try { if (store && store.getItem('octave-eq-source') === 'noise') eqSrc = 'noise'; } catch (e) { /* blocked */ }
+  function playEqSrc(opts) { opts.source = eqSrc; return A.playEq(opts); }
+  function eqNote(used) { return used === 'noise' && eqSrc === 'music' ? ' Pink noise plays until the samples load.' : ''; }
 
   function save() { if (store) E.saveMemory(store, mem); }
 
@@ -21,7 +26,7 @@
     A.stopAll();
     if (q.drill === 'eq') {
       var hz = E.item('eq', id).hz;
-      A.playEq({ boosted: true, hz: hz, gainDb: q.gainDb, seconds: 1.8 });
+      playEqSrc({ boosted: true, hz: hz, gainDb: q.gainDb, seconds: 1.8 });
       return;
     }
     var notes = q.drill === 'intervals' ? [q.root, q.root + E.item('intervals', id).semis]
@@ -40,9 +45,9 @@
     if (!canPlay || !q) return;
     if (q.drill === 'eq') {
       A.stopAll();
-      A.playEq({ boosted: false, seconds: 1.6 });
-      A.playEq({ boosted: true, hz: q.hz, gainDb: q.gainDb, seconds: 1.6, when: 1.9 });
-      setStatus('A (flat), then B (one band boosted).');
+      var used = playEqSrc({ boosted: false, seconds: 1.6 });
+      playEqSrc({ boosted: true, hz: q.hz, gainDb: q.gainDb, seconds: 1.6, when: 1.9 });
+      setStatus('A (flat), then B (one band boosted).' + eqNote(used));
       return;
     }
     soundFor(q.answer, false);
@@ -109,6 +114,8 @@
       '<button type="button" class="key" id="ear-next">Next' + icon('arrow', 16) + '</button>';
     return '<section class="module" aria-labelledby="q-h"><h2 id="q-h" class="lbl">Question ' + asked + '</h2>' +
       '<p>' + esc(E.DRILLS[drill].hint) + '</p>' +
+      (eq ? '<div class="seg-keys" role="group" aria-label="EQ sound"><button type="button" class="key" id="eqsrc-music" data-eqsrc="music" aria-pressed="' + (eqSrc === 'music') + '">Band loop</button>' +
+        '<button type="button" class="key" id="eqsrc-noise" data-eqsrc="noise" aria-pressed="' + (eqSrc === 'noise') + '">Pink noise</button></div>' : '') +
       '<div class="keys" style="flex-wrap:wrap">' + playKeys + '</div>' +
       '<div class="pads" id="ear-pads" role="group" aria-label="Answers">' + pads() + '</div>' +
       '<p class="feedback" id="ear-feedback" aria-live="polite">' + feedbackText() + '</p>' +
@@ -141,8 +148,17 @@
     return '<section class="module" aria-labelledby="tips-h"><h2 id="tips-h" class="lbl">Before you start</h2><ul class="checks">' +
       '<li>' + UI.led('amber') + '<span>Headphones help, especially for EQ bands. Start with the volume low.</span></li>' +
       '<li>' + UI.led('amber') + '<span>On an iPhone, turn off silent mode or the sound may not play.</span></li>' +
-      '<li>' + UI.led('amber') + '<span>Missed answers come back more often until you get them right.</span></li></ul></section>';
+      '<li>' + UI.led('amber') + '<span>Missed answers come back more often until you get them right.</span></li></ul>' +
+      '<p class="small" id="ear-sound" aria-live="polite">' + esc(soundText()) + '</p>' +
+      (A ? '<p class="small muted">' + A.CREDIT + '</p>' : '') + '</section>';
   }
+
+  function soundText() {
+    var st = A && canPlay ? A.status() : 'none';
+    return st === 'samples' ? 'Sound: real piano and drums.' : st === 'loading' ? 'Sound: loading the piano and drum samples. Simple tones play until they are ready.'
+      : st === 'none' ? 'Sound: this browser cannot play sound.' : 'Sound: simple tones (the piano and drum samples could not load).';
+  }
+  if (A && canPlay) A.onStatus(function () { var el = document.getElementById('ear-sound'); if (el) el.textContent = soundText(); });
 
   function render(focusId) {
     main.innerHTML = '<div class="wide-2"><div class="stack">' + selectors() + lcd() + trainer() + '</div><div class="stack">' + targets() + tips() + '</div></div>';
@@ -176,8 +192,16 @@
     function on(id, fn) { var el = document.getElementById(id); if (el) el.addEventListener('click', fn); }
     on('ear-play', playQuestion);
     on('ear-next', next);
-    on('ear-a', function () { if (canPlay) { A.stopAll(); A.playEq({ boosted: false, seconds: 1.8 }); setStatus('A: flat.'); } });
-    on('ear-b', function () { if (canPlay && q) { A.stopAll(); A.playEq({ boosted: true, hz: q.hz, gainDb: q.gainDb, seconds: 1.8 }); setStatus('B: one band boosted.'); } });
+    on('ear-a', function () { if (canPlay) { A.stopAll(); setStatus('A: flat.' + eqNote(playEqSrc({ boosted: false, seconds: 1.8 }))); } });
+    on('ear-b', function () { if (canPlay && q) { A.stopAll(); setStatus('B: one band boosted.' + eqNote(playEqSrc({ boosted: true, hz: q.hz, gainDb: q.gainDb, seconds: 1.8 }))); } });
+    Array.prototype.forEach.call(main.querySelectorAll('[data-eqsrc]'), function (b) {
+      b.addEventListener('click', function () {
+        eqSrc = b.getAttribute('data-eqsrc') === 'noise' ? 'noise' : 'music';
+        try { if (store) store.setItem('octave-eq-source', eqSrc); } catch (e) { /* blocked */ }
+        if (canPlay) A.stopAll();
+        render(b.id);
+      });
+    });
     on('ear-reset', function () {
       if (!window.confirm('Reset all your Ear gym scores in this browser?')) return;
       mem = E.emptyMemory(); save(); lastAnswer = null; newQuestion(); render('ear-play');

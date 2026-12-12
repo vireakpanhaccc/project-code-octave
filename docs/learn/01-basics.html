@@ -46,6 +46,8 @@
     <h1 id="t-h">Beats, notes and chords</h1>
     <p>Four short parts: a beat, a scale, chords, then a progression. Before each new sound you’ll guess what happens, then hear it. Headphones help; on an iPhone, turn off silent mode.</p>
     <p class="small muted" id="no-audio" hidden>This browser can’t play sound, so the players on this page won’t work here.</p>
+    <p class="small" id="sound-src" aria-live="polite"></p>
+    <p class="small muted" id="sound-credit"></p>
   </section>
 
   <!-- 1. Beat grid -->
@@ -132,6 +134,14 @@
   L.header(1, 'Beats, notes and chords');
   var canPlay = !!(A && A.supported());
   if (!canPlay) document.getElementById('no-audio').hidden = false;
+  else {
+    A.onStatus(function (st) {
+      document.getElementById('sound-src').textContent = st === 'samples' ? 'Sound: real piano and drums.'
+        : st === 'loading' ? 'Sound: loading the piano and drum samples. Simple tones play until they’re ready.'
+        : 'Sound: simple tones (the piano and drum samples couldn’t load).';
+    });
+    document.getElementById('sound-credit').innerHTML = A.CREDIT;
+  }
   var tasks = L.tasks(document.getElementById('tasks'), ['Program a beat in the step grid', 'Build a major and a minor chord', 'Play a four-chord progression'], 1);
   var ticked = {};
   function tick(i) {
