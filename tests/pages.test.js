@@ -107,7 +107,9 @@ test('Home: Ear gym pads read saved scores from this browser', () => {
   const mem = { v: 1, boxes: {}, history: { 'chords:easy': Array(20).fill(1) } };
   const h = rendered('index.html', { storage: { 'octave-ear': JSON.stringify(mem) } });
   assert.match(h.html, /class="pad right"[^>]*href="ear\.html\?drill=chords&amp;level=easy"/);
-  assert.match(h.html, /100% · 20\/20/);
+  assert.match(h.html, /<small>100% · easy<\/small><small>Target met<\/small>/);
+  assert.match(h.html, /aria-label="Chord quality, easy: 100% over 20 answers, target met"/);
+  assert.match(h.html, /<small>medium · new<\/small><small>Target 80%<\/small>/);
 });
 
 test('Stages: shows all ten units, opens the current one, and ?stage opens another', () => {
@@ -133,6 +135,8 @@ test('Stage page: Gear up reading list, cheat sheet and checks; later stages say
   assert.match(l.html, /0 of 6 read/);
   assert.match(l.html, /<table class="cheat">/);
   assert.match(l.html, /Octave: check stage 0/);
+  assert.equal((l.html.match(/<summary>Show answer<\/summary>/g) || []).length, 4);
+  assert.match(l.html, /File &gt; Bounce &gt; Project or Section\./);
   assert.match(l.html, /href="learn\/00-studio\.html"/);
   assert.match(l.html, /In Logic Pro \(Mac\)/);
   assert.match(l.html, /Nothing to save/);

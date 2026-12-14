@@ -63,7 +63,12 @@ window.OCTAVE_STAGES = [
         ["Virtual band members", "Session Players: Drummer, Bass Player, Keyboard Player"],
         ["Safe listening (WHO)", "80 dB for up to 40 hours a week; 90 dB only 4 hours. Keep volume at 60% or less"]
       ],
-      check: ["Where would you find a piano sound in Logic, and what's the quickest way to open it?", "What's the difference between the Tracks area and the Mixer?", "What does bouncing do, and which menu is it in?", "What's the safe weekly limit at 80 dB?"]
+      check: [
+        { q: "Where would you find a piano sound in Logic, and what's the quickest way to open it?", a: "In the Browser, where Logic keeps its patches (sounds), loops and samples. Press B or click the Browser button, then search for a piano." },
+        { q: "What's the difference between the Tracks area and the Mixer?", a: "The Tracks area is the timeline: one row per track, with regions placed in time, where you arrange the song. The Mixer shows each track as a channel strip with volume, pan and effects, where you balance how they sound together." },
+        { q: "What does bouncing do, and which menu is it in?", a: "It turns your project, or part of it, into an audio file (like WAV or MP3) that plays anywhere. File > Bounce > Project or Section." },
+        { q: "What's the safe weekly limit at 80 dB?", a: "Up to 40 hours a week, according to the WHO. At 90 dB it drops to 4 hours." }
+      ]
     },
     learn: {
       title: "Every studio has five areas",
@@ -127,7 +132,12 @@ window.OCTAVE_STAGES = [
         ["Chords in C major", "I C · ii Dm · iii Em · IV F · V G · vi Am"],
         ["Genre loops", "Pop I–V–vi–IV · R&B Imaj7–vi7–ii7–V7 · Indie rock I–IV–vi–V"]
       ],
-      check: ["How many sixteenth-note steps are in one bar of 4/4?", "Spell the G major scale.", "Which one note is different between a C major and a C minor chord?", "What are the chords of I–V–vi–IV in C?"]
+      check: [
+        { q: "How many sixteenth-note steps are in one bar of 4/4?", a: "16: four beats, each split into four." },
+        { q: "Spell the G major scale.", a: "G – A – B – C – D – E – F♯ – G. The pattern W W H W W W H gives one sharp, F♯." },
+        { q: "Which one note is different between a C major and a C minor chord?", a: "The middle note, the third: E in C major (C–E–G), E♭ in C minor (C–E♭–G)." },
+        { q: "What are the chords of I–V–vi–IV in C?", a: "C – G – Am – F." }
+      ]
     },
     learn: {
       title: "Build a groove and a progression",
@@ -190,7 +200,11 @@ window.OCTAVE_STAGES = [
         ["Highs, about 6 kHz and up", "Air and sizzle, or hiss"],
         ["Stage 2 targets", "80% intervals (medium), 80% chords (easy), 70% EQ (easy), over your last 20"]
       ],
-      check: ["Which interval is 7 half steps?", "A vocal sounds boxy and muddy. Which range would you check first?", "What makes a chord a dominant 7th?"]
+      check: [
+        { q: "Which interval is 7 half steps?", a: "A perfect fifth, like C up to G." },
+        { q: "A vocal sounds boxy and muddy. Which range would you check first?", a: "The low mids, roughly 200 to 500 Hz. Too much there makes things sound boxy or muddy, so try a small cut." },
+        { q: "What makes a chord a dominant 7th?", a: "A major chord plus a minor 7th on top, 10 half steps above the root: G–B–D–F is G7." }
+      ]
     },
     learn: {
       title: "Ear gym",

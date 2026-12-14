@@ -36,6 +36,14 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 code, .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 main:focus { outline: none; }
+/* the hidden attribute always wins, even over a card's display: flex */
+[hidden] { display: none !important; }
+#main { display: flex; flex-direction: column; gap: 14px; }
+.inset > svg, .row > svg { flex-shrink: 0; }
+.answer summary { cursor: pointer; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; min-height: 24px; display: inline-flex; align-items: center; }
+.answer[open] summary { color: var(--ink); }
+.answer p { margin-top: 4px; }
+@media (hover: none) and (pointer: coarse) { .kbd-hint { display: none; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: 8px; top: -60px; background: var(--key); padding: 8px 12px; border-radius: 6px; z-index: 10; }
 .skip:focus { top: 8px; }
@@ -140,7 +148,7 @@ main:focus { outline: none; }
 .links li { padding: 3px 0; }
 
 /* code line with copy */
-.code { background: var(--lcd); color: var(--lcd-text); border-radius: 6px; padding: 10px 12px; font: 500 13px/1.5 'IBM Plex Mono', monospace; overflow-x: auto; white-space: pre; }
+.code { background: var(--lcd); color: var(--lcd-text); border-radius: 6px; padding: 10px 12px; font: 500 13px/1.5 'IBM Plex Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* songs */
 .tape { background: var(--module); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; border-top: 6px solid var(--bezel); }

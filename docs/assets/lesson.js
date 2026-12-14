@@ -56,7 +56,8 @@
 
   function stepHead(st, id) {
     var state = UI.STEP_STATE[st.state];
-    return '<div class="between"><h2 id="' + id + '-h">' + esc(st.name) + ': ' + esc(st.title) + '</h2>' +
+    var title = String(st.title || '').toLowerCase() === String(st.name).toLowerCase() ? esc(st.name) : esc(st.name) + ': ' + esc(st.title);
+    return '<div class="between"><h2 id="' + id + '-h">' + title + '</h2>' +
       '<span class="status lbl">' + UI.led(state[0]) + esc(state[1]) + ' · ' + st.xp + ' XP</span></div>' +
       '<p class="lbl">' + esc(UI.WHERE[st.key]) + '</p>';
   }
@@ -84,7 +85,11 @@
         '<p class="small" style="padding-left:32px"><strong>Look for:</strong> ' + esc(it.look) + '</p>' + links(it.links) + '</li>';
     }).join('');
     var cheat = (g.cheat || []).map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
-    var check = (g.check || []).map(function (q) { return '<li><span>' + esc(q) + '</span></li>'; }).join('');
+    // each check is a question, or { q, a } with an answer you can reveal after answering in your head
+    var check = (g.check || []).map(function (c) {
+      var q = typeof c === 'string' ? c : c.q, a = typeof c === 'string' ? '' : c.a;
+      return '<li><span>' + esc(q) + (a ? '<details class="answer"><summary>Show answer</summary><p class="small">' + esc(a) + '</p></details>' : '') + '</span></li>';
+    }).join('');
     return '<section class="module" id="gear" aria-labelledby="gear-h"><div class="between"><h2 id="gear-h">Gear up</h2><span class="lbl">' + read + ' of ' + g.items.length + ' read</span></div>' +
       '<p class="small muted">Read these before Learn, in order. Tick each one when you’re done.</p>' +
       '<ol class="stack" style="gap:8px">' + items + '</ol>' +
@@ -139,8 +144,8 @@
   function boss() {
     var st = lv.steps.boss;
     return '<section class="module" id="boss" aria-labelledby="boss-h">' + stepHead(st, 'boss') +
-      '<p><strong>' + lv.boss.questions + ' questions</strong> from Claude about this stage (pass with ' + lv.boss.pass + '), plus a check of your work: ' + esc(lv.boss.check) + '.</p>' +
-      (st.state === 'locked' && !st.done ? '<p class="small">' + icon('lock', 14) + ' Comes after Log. You can read ahead, but finish the steps first.</p>' : '') +
+      '<p><strong>' + lv.boss.questions + ' questions</strong> from Claude about this stage (pass with ' + lv.boss.pass + ').</p><p><strong>Work check:</strong> ' + esc(lv.boss.check) + '.</p>' +
+      (st.state === 'locked' && !st.done ? '<p class="small row" style="gap:6px;flex-wrap:nowrap;align-items:flex-start">' + icon('lock', 14) + '<span>Comes after Log. You can read ahead, but finish the steps first.</span></p>' : '') +
       '<p class="small">To start, tell Claude: <code>Octave: boss battle stage ' + esc(lv.key) + '</code></p>' + stepBox(st) + '</section>';
   }
 

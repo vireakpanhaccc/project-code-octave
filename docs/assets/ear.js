@@ -120,7 +120,7 @@
       '<div class="pads" id="ear-pads" role="group" aria-label="Answers">' + pads() + '</div>' +
       '<p class="feedback" id="ear-feedback" aria-live="polite">' + feedbackText() + '</p>' +
       '<p class="small muted" id="ear-status" aria-live="polite">' + (canPlay ? '' : 'This browser cannot play sound, so the Ear gym will not work here.') + '</p>' +
-      '<p class="small muted">Keyboard: P plays, 1 to ' + Math.min(9, q.options.length) + ' answer, N goes to the next question.</p></section>';
+      '<p class="small muted kbd-hint">Keyboard: P plays, 1 to ' + Math.min(9, q.options.length) + ' answer, N goes to the next question.</p></section>';
   }
 
   function feedbackText() {

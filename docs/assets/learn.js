@@ -15,7 +15,7 @@
     var back = '../lesson.html?stage=' + stage + (demo ? '&demo=1' : '');
     var el = document.getElementById('topbar');
     if (!el) return;
-    el.innerHTML = '<div class="head"><a class="key" href="' + esc(back) + '">← Stage ' + esc(stage) + '</a>' +
+    el.innerHTML = '<div class="head"><a class="key" style="white-space:nowrap;flex-shrink:0" href="' + esc(back) + '">← Stage ' + esc(stage) + '</a>' +
       '<span class="lbl" style="text-align:center">Learn · ' + esc(title) + '</span>' +
       '<button type="button" class="key" id="theme-toggle" aria-label="Switch light or dark panel">◐</button></div>';
     var btn = document.getElementById('theme-toggle');

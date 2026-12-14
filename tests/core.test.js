@@ -116,6 +116,7 @@ test('Gear up lists: Phase 1 stages have reading items with time, place, what to
     }
     assert.ok(s.gear.cheat.every(r => r.length === 2 && r[0] && r[1]), `stage ${s.id} cheat rows`);
     assert.ok(s.gear.check.length >= 3, `stage ${s.id} check questions`);
+    for (const c of s.gear.check) assert.ok(c.q && c.a && c.a.length > 5, `stage ${s.id}: every check question has an answer`);
   }
 });
 

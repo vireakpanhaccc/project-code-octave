@@ -113,9 +113,10 @@
     var mem = earMemory();
     if (!mem) return '';
     var pads = E.targets(mem).map(function (t) {
-      var score = t.answered ? t.score + '% · ' + t.answered + '/' + E.WINDOW : 'Not started';
-      return '<a class="pad' + (t.met ? ' right' : '') + '" href="' + esc(link('ear.html', { drill: t.drill, level: t.level })) + '">' +
-        esc(t.name) + '<small>' + esc(t.level) + ' · ' + esc(score) + '</small><small>' + (t.met ? 'Target met' : 'Target ' + t.pct + '%') + '</small></a>';
+      var score = t.answered ? t.score + '% · ' + t.level : t.level + ' · new';
+      return '<a class="pad' + (t.met ? ' right' : '') + '" href="' + esc(link('ear.html', { drill: t.drill, level: t.level })) + '"' +
+        ' aria-label="' + esc(t.name + ', ' + t.level + ': ' + (t.answered ? t.score + '% over ' + t.answered + ' answers' : 'not started') + ', ' + (t.met ? 'target met' : 'target ' + t.pct + '%')) + '">' +
+        esc(t.name) + '<small>' + esc(score) + '</small><small>' + (t.met ? 'Target met' : 'Target ' + t.pct + '%') + '</small></a>';
     }).join('');
     return '<section class="module" aria-labelledby="ear-h"><div class="between"><h2 id="ear-h" class="lbl">Ear gym · 2 min</h2>' +
       '<a class="link small" href="' + esc(link('ear.html')) + '">Open</a></div><div class="pads">' + pads + '</div>' +
@@ -160,17 +161,17 @@
   // ---- recent activity
   function recent() {
     var items = s.events.slice(0, 4).map(function (e) {
-      return '<li class="between inset"><span>' + esc(e.title) + '<br><span class="small muted">' + esc(e.when) + '</span></span><span class="lbl">+' + e.xp + ' XP</span></li>';
+      return '<li class="between inset" style="flex-wrap:nowrap"><span>' + esc(e.title) + '<br><span class="small muted">' + esc(e.when) + '</span></span><span class="lbl" style="white-space:nowrap">+' + e.xp + ' XP</span></li>';
     }).join('');
     return '<section class="module" aria-labelledby="recent-h"><h2 id="recent-h" class="lbl">Recent</h2>' +
-      (items ? '<ul class="stack" style="gap:8px">' + items + '</ul>' : '<p class="small">Nothing yet. Your first step is Stage 0: Learn. When you finish it, add a line to <code>progress.js</code>.</p>') +
+      (items ? '<ul class="stack" style="gap:8px">' + items + '</ul>' : '<p class="small">Nothing yet. Your first step is Stage 0: Learn. When you finish it, tick it on the Stage page and save your ticks to <code>progress.js</code>.</p>') +
       '</section>';
   }
 
   // ---- badges
   function badges() {
     var items = s.badges.map(function (b) {
-      return '<li class="inset row" style="gap:8px;' + (b.earned ? '' : 'opacity:0.6') + '">' + icon(b.earned ? b.icon : 'lock', 18) +
+      return '<li class="inset row" style="gap:8px;flex-wrap:nowrap;' + (b.earned ? '' : 'opacity:0.6') + '">' + icon(b.earned ? b.icon : 'lock', 18) +
         '<span><strong class="small">' + esc(b.name) + '</strong><br><span class="small muted">' + (b.earned ? 'Earned' : esc(b.desc)) + '</span></span></li>';
     }).join('');
     var got = s.badges.filter(function (b) { return b.earned; }).length;
