@@ -52,6 +52,7 @@
     <h1 id="t-h">Every studio has five areas</h1>
     <p>Logic, GarageBand and BandLab all look different, but they share the same five areas. Learn them once and any music app makes sense. The bar along the top plays, stops, records and shows the tempo.</p>
     <div class="led-row" id="phase-leds" role="img" aria-label="Explore, then quiz"></div>
+    <div id="p-studio"></div>
   </section>
 
   <section class="module" aria-labelledby="map-h">
@@ -97,6 +98,7 @@
 </main>
 <div id="footer"></div>
 </div>
+<script src="../progress.js"></script>
 <script src="../assets/learn.js"></script>
 <script>
 (function () {
@@ -127,6 +129,11 @@
   var studio = document.getElementById('studio');
   var info = document.getElementById('info');
   var tasks = L.tasks(document.getElementById('tasks'), ['Play the studio map to the end', 'Find each of the five areas in Logic'], 0);
+  L.predict(document.getElementById('p-studio'), {
+    q: 'Guess before you tap: which area do you think shows your whole song, from the first bar to the last?',
+    options: ['Timeline', 'Mixer', 'Editor'], answer: 0,
+    explain: 'The Timeline: time runs left to right in bars, and each block is a piece of your song. Now tap all five areas to see what each one does.'
+  });
 
   function leds() {
     var n = Object.keys(seen).length;

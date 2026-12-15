@@ -67,6 +67,7 @@
       <button type="button" class="key main grow" id="beat-play">&#9654; Play beat</button>
       <button type="button" class="key" id="swing" aria-pressed="false">Swing</button>
     </div>
+    <div id="p-swing"></div>
     <label class="stack" style="gap:4px"><span class="lbl">Tempo: <span id="bpm-v">110</span> BPM</span>
       <input type="range" id="bpm" min="60" max="160" step="1" value="110"></label>
   </section>
@@ -80,7 +81,7 @@
       <span class="chip">W</span><span class="chip">W</span><span class="chip">H</span><span class="chip">W</span><span class="chip">W</span><span class="chip">W</span><span class="chip">H</span>
     </div>
     <div id="p-scale"></div>
-    <div class="piano" id="piano" role="group" aria-label="Keyboard, C4 to G5"></div>
+    <div class="piano" id="piano" role="group" aria-label="Keyboard, C4 to A5"></div>
     <div class="row">
       <span class="lbl">Scale of</span>
       <div class="seg-keys" role="group" aria-label="Scale root" id="scale-roots"></div>
@@ -126,6 +127,7 @@
 <div id="footer"></div>
 </div>
 <script src="../assets/audio.js"></script>
+<script src="../progress.js"></script>
 <script src="../assets/learn.js"></script>
 <script>
 (function () {
@@ -144,10 +146,12 @@
   }
   var tasks = L.tasks(document.getElementById('tasks'), ['Program a beat in the step grid', 'Build a major and a minor chord', 'Play a four-chord progression'], 1);
   var ticked = {};
+  [0, 1, 2].forEach(function (i) { if (tasks.was(i)) ticked[i] = true; }); // done on an earlier visit
+  function showDone() { if (ticked[0] && ticked[1] && ticked[2]) { var d = document.getElementById('done'); d.hidden = false; L.doneLine(d, 1); } }
   function tick(i) {
     if (ticked[i]) return;
     ticked[i] = true; tasks.tick(i);
-    if (ticked[0] && ticked[1] && ticked[2]) { var d = document.getElementById('done'); d.hidden = false; L.doneLine(d, 1); }
+    showDone();
   }
 
   // ---------- note names, spelled properly (C major has no sharps; F major has B flat)
@@ -237,6 +241,12 @@
     setTimeout(function () { light(i); }, rel * 1000);
   }
   function tickClock() {
+    // a background tab can pause the timer while the audio clock runs on: skip the missed steps
+    // instead of playing them all at once when the tab comes back
+    while (nextAt < A.now() - 0.05) {
+      nextAt += stepLen(); step = (step + 1) % 16;
+      if (step === 0 && ++bar >= bars && mode === 'prog') { stop(true); return; }
+    }
     while (nextAt < A.now() + 0.12) {
       playStep(step, nextAt);
       nextAt += stepLen();
@@ -267,11 +277,15 @@
     document.getElementById('beat-play').innerHTML = m === 'beat' ? '&#9632; Stop' : '&#9654; Play beat';
     document.getElementById('prog-play').innerHTML = m === 'prog' ? '&#9632; Stop' : '&#9654; Play progression';
   }
+  var ownBeat = null; // the learner's grid, tempo and swing while a progression borrows the genre's beat
   function stop(finished) {
     if (timer) clearInterval(timer);
     timer = null;
     var was = mode;
     mode = null;
+    if (was === 'prog' && ownBeat) {
+      pattern = ownBeat.pattern; setBpm(ownBeat.bpm); setSwing(ownBeat.swing); ownBeat = null; drawGrid();
+    }
     if (A && canPlay) A.stopAll();
     Array.prototype.forEach.call(document.querySelectorAll('.now'), function (c) { c.classList.remove('now'); });
     document.getElementById('beat-play').innerHTML = '&#9654; Play beat';
@@ -285,6 +299,12 @@
     if (hits >= 3 && userTouches >= 2) tick(0);
   });
 
+  L.predict(document.getElementById('p-swing'), {
+    q: 'The Swing key pushes every second 8th note a little late. What do you think you’ll hear?',
+    options: ['A bouncy, shuffling groove', 'A faster tempo', 'Louder hi-hats'], answer: 0,
+    explain: 'Swing changes the timing, not the speed or the volume: the off-beat notes land late, so the groove bounces. R&B uses it a lot. Play a beat and switch Swing on and off to hear it.'
+  });
+
   L.predict(document.getElementById('p-beat'), {
     q: 'Kick on steps 1, 5, 9 and 13 at 120 BPM. How many kicks each second?',
     options: ['1', '2', '4'], answer: 1,
@@ -292,7 +312,8 @@
   });
 
   // ---------- 2. keyboard and scale
-  var LOW = 60, HIGH = 79, NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  var LOW = 60, HIGH = 81, // C4 to A5, so every scale here (up to A major) fits
+      NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
   var piano = document.getElementById('piano');
   function isBlack(m) { return [1, 3, 6, 8, 10].indexOf(m % 12) >= 0; }
   function drawPiano() {
@@ -378,17 +399,17 @@
     var ms = chordMidis();
     A.chord(ms, 0, 1.0); ms.forEach(function (m) { flash(m, 900); });
     heard[quality] = true;
-    if (heard.maj && heard.min) {
-      tick(1);
-      var p2 = document.getElementById('p-chord2');
-      if (p2.hidden) {
-        p2.hidden = false;
-        L.predict(p2, {
-          q: 'Play a major chord, then lower only its middle note by one half step. What do you get?',
-          options: ['A minor chord', 'Still a major chord', 'A chord on a new root'], answer: 0,
-          explain: 'The middle note (the third) decides major or minor. Major sounds bright, minor sounds darker. That one half step is the whole difference.'
-        });
-      }
+    if (heard.maj && heard.min) tick(1);
+    // after the first chord, guess how the other type will sound before playing it
+    var p2 = document.getElementById('p-chord2');
+    if (p2.hidden && !(heard.maj && heard.min)) {
+      p2.hidden = false;
+      var maj = quality === 'maj';
+      L.predict(p2, {
+        q: 'You just heard a ' + (maj ? 'major' : 'minor') + ' chord. Switch Type to ' + (maj ? 'Minor' : 'Major') + ': only the middle note moves, one half step ' + (maj ? 'down' : 'up') + '. What do you think you’ll hear?',
+        options: maj ? ['A darker, sadder colour', 'A brighter, happier colour', 'No difference'] : ['A brighter, happier colour', 'A darker, sadder colour', 'No difference'], answer: 0,
+        explain: 'The middle note (the third) decides major or minor. Major sounds bright, minor sounds darker, and that one half step is the whole difference. Switch Type and play it to check.'
+      });
     }
   });
   L.predict(document.getElementById('p-chord'), {
@@ -435,6 +456,8 @@
   document.getElementById('prog-play').addEventListener('click', function () {
     if (mode === 'prog') { stop(false); return; }
     prog = PROGS[genre];
+    stop(false);
+    ownBeat = { pattern: { kick: pattern.kick.slice(), snare: pattern.snare.slice(), hat: pattern.hat.slice() }, bpm: bpm, swing: swing };
     loadPreset(prog.preset); setBpm(prog.bpm); setSwing(prog.swing);
     bars = prog.chords.length * 2;
     start('prog');
@@ -447,7 +470,7 @@
 
   // ---------- start
   loadPreset('pop');
-  drawPiano(); showScale(); showChord3(); showProg();
+  drawPiano(); showScale(); showChord3(); showProg(); showDone();
   mark('in', scaleMidis());
 })();
 </script>

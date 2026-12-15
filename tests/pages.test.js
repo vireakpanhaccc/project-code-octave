@@ -209,6 +209,43 @@ test('Ear gym: picks drill and level from the address, with A/B keys for EQ', ()
   assert.match(bad.html, /data-drill="intervals" aria-pressed="true"/);
 });
 
+test('Ear gym: demo starts from the same sample scores Home shows', () => {
+  const e = rendered('ear.html', { search: '?demo&drill=chords&level=easy' });
+  assert.match(e.html, /lcd-big">90%</);
+});
+
+test('Ear gym: an answer before the question has played is not scored', () => {
+  const r = rendered('ear.html');
+  r.docListeners.keydown({ key: '1', target: {}, preventDefault() {} });
+  assert.equal(r.store['octave-ear'], undefined, 'nothing saved');
+  assert.match(r.els['ear-status'].textContent, /aren’t scored/);
+});
+
+test('Home: songs with an unknown stage count as ideas, as on the Songs page', () => {
+  const h = rendered('index.html', { songs: [{ title: 'Odd', stage: 'mixing' }, { title: 'B', stage: 'demo' }, { stage: 'idea' }] });
+  assert.match(h.html, /2 songs · 1 idea · 1 demo/);
+});
+
+test('Home: after the last ready stage, says the next one opens with its phase', () => {
+  const done = [0, 1, 2].flatMap(level => ['learn', 'build', 'log', 'boss'].map(step => ({ level, step, date: '2026-12-01' })));
+  const h = rendered('index.html', { progress: { name: 'T', done, tasks: {} } });
+  assert.match(h.html, /Stage 3 opens when Phase 2 ships/);
+  const l = rendered('lesson.html', { search: '?stage=3', progress: { name: 'T', done, tasks: {} } });
+  assert.match(l.html, /still being built/);
+  assert.doesNotMatch(l.html, /I finished Learn/, 'no Learn tick until the page exists');
+  assert.match(l.html, /I finished Build/);
+});
+
+test('Stage page: says reading ticks stay in this browser', () => {
+  assert.match(rendered('lesson.html', { search: '?stage=0' }).html, /reading ticks stay in this browser/);
+});
+
+test('Songs: a start date in the future is flagged, not shown as today', () => {
+  const f = rendered('songs.html', { songs: [{ title: 'Soon', stage: 'idea', started: '2099-01-01' }] });
+  assert.match(f.html, /Start date 2099-01-01 is in the future/);
+  assert.doesNotMatch(f.html, /Started today/);
+});
+
 test('Songs: empty state, demo cards, unknown stages, escaping and unsafe links', () => {
   const empty = rendered('songs.html');
   assert.match(empty.html, /No songs yet/);

@@ -20,6 +20,7 @@
   var prev = s.levels[idx - 1], next = s.levels[idx + 1];
   var GENRES = [['pop', 'Pop'], ['rnb', 'R&B'], ['rock', 'Indie rock']];
   var store = UI.storage();
+  var saveFailed = false; // set when this browser refuses to keep the ticks
   var genre = 'pop';
   try { genre = (store && store.getItem('octave-genre')) || 'pop'; } catch (e) { /* blocked */ }
   if (!GENRES.some(function (g) { return g[0] === genre; })) genre = 'pop';
@@ -91,7 +92,7 @@
       return '<li><span>' + esc(q) + (a ? '<details class="answer"><summary>Show answer</summary><p class="small">' + esc(a) + '</p></details>' : '') + '</span></li>';
     }).join('');
     return '<section class="module" id="gear" aria-labelledby="gear-h"><div class="between"><h2 id="gear-h">Gear up</h2><span class="lbl">' + read + ' of ' + g.items.length + ' read</span></div>' +
-      '<p class="small muted">Read these before Learn, in order. Tick each one when you’re done.</p>' +
+      '<p class="small muted">Read these before Learn, in order. Tick each one when you’re done: reading ticks stay in this browser and don’t go into <code>progress.js</code>.</p>' +
       '<ol class="stack" style="gap:8px">' + items + '</ol>' +
       (cheat ? '<h3 class="lbl">Cheat sheet</h3><table class="cheat"><caption class="sr">Cheat sheet for ' + esc(C.levelName(lv)) + '</caption>' + cheat + '</table>' : '') +
       (check ? '<h3 class="lbl">Check yourself</h3><ol class="steps-list">' + check + '</ol>' +
@@ -106,7 +107,7 @@
       (st.desc ? '<p>' + esc(st.desc) + '</p>' : '') + taskList(st) +
       (open ? '<div class="keys"><a class="key main grow" href="' + esc(link(st.page)) + '">' + icon('play', 16) + 'Open the Learn page</a></div>'
         : '<p class="small"><span class="chip">Phase ' + phase + '</span> This Learn page is still being built.</p>') +
-      stepBox(st) + '</section>';
+      (open || st.done ? stepBox(st) : '') + '</section>';
   }
 
   function build() {
@@ -164,8 +165,13 @@
       return '<h3 class="lbl">' + title + '</h3><pre class="code">' + esc(lines.join('\n')) + '</pre>' +
         '<div class="row"><button type="button" class="key" id="' + id + '">' + icon('copy', 16) + 'Copy</button><span class="small" id="' + id + '-status" aria-live="polite"></span></div>';
     }
+    if (p.demo) {
+      return '<section class="module" id="save" aria-labelledby="save-h">' + head +
+        '<p class="small">Demo mode: these ticks are not kept, and there’s nothing to paste. On your real Stage page, this is where your lines appear.</p>' +
+        '<pre class="code">' + esc(pend.done.concat(pend.tasks).join('\n')) + '</pre></section>';
+    }
     return '<section class="module" id="save" aria-labelledby="save-h">' + head +
-      (p.demo ? '<p class="small">Demo mode: these ticks are not kept.</p>' : '') +
+      (saveFailed || !store ? '<p class="small inset">' + UI.led('amber') + ' This browser isn’t keeping your ticks (private browsing, or storage is blocked). Copy the lines below before you leave this page.</p>' : '') +
       '<p class="small">These are ticked here but not saved yet (all stages). Save them so they count and show on every device:</p>' +
       '<ol class="steps-list small">' +
       '<li><span>Open <code>docs/progress.js</code>' + (edit ? ' <a class="link" href="' + esc(edit) + '" rel="noopener">on GitHub</a> (works on a phone) or' : '') + ' on your Mac.</span></li>' +
@@ -215,16 +221,18 @@
     UI.wireCopy('copy-tasks', pend.tasks.join('\n'), 'copy-tasks-status');
     Array.prototype.forEach.call(main.querySelectorAll('[data-tick]'), function (box) {
       box.addEventListener('change', function () {
+        if (store) ticks = UI.loadTicks(); // another tab may have saved ticks since this page loaded
         UI.setTick(ticks, box.getAttribute('data-tick'), Number(box.getAttribute('data-i')), box.checked);
-        UI.saveTicks(ticks);
+        if (!UI.saveTicks(ticks)) saveFailed = true;
         render(box.id);
       });
     });
     Array.prototype.forEach.call(main.querySelectorAll('[data-step]'), function (box) {
       box.addEventListener('change', function () {
         var key = box.getAttribute('data-step');
-        if (box.checked) ticks.steps[key] = s.today; else delete ticks.steps[key];
-        UI.saveTicks(ticks);
+        if (store) ticks = UI.loadTicks();
+        if (box.checked) ticks.steps[key] = UI.todayIso(); else delete ticks.steps[key];
+        if (!UI.saveTicks(ticks)) saveFailed = true;
         render(box.id);
       });
     });
@@ -239,6 +247,13 @@
         if (line) line.textContent = (src.genres && src.genres[genre]) || '';
       });
     });
+  }
+
+  // ticks changed in another tab, or this page came back from the back/forward cache
+  function reload() { ticks = UI.loadTicks(); UI.syncEarTicks(s, ticks); render(); }
+  if (window.addEventListener) {
+    window.addEventListener('storage', function (e) { if (e.key === 'octave-ticks' || e.key === 'octave-ear') reload(); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) reload(); });
   }
 
   render();

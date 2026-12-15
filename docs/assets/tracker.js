@@ -36,7 +36,8 @@
     return '<article class="tape" aria-labelledby="song-' + n + '">' +
       '<div class="between"><h2 id="song-' + n + '">' + esc(song.title) + '</h2>' +
       (song.genre ? '<span class="chip">' + esc(song.genre) + '</span>' : '') + '</div>' +
-      (!isNaN(started) ? '<p class="lbl">Started ' + esc(C.relDay(started, C.parseDate(s.today)).toLowerCase()) + '</p>' : '') +
+      (isNaN(started) ? '' : started > C.parseDate(s.today) ? '<p class="small">Start date ' + esc(song.started) + ' is in the future: check the year in songs.js.</p>'
+        : '<p class="lbl">Started ' + esc(C.relDay(started, C.parseDate(s.today)).toLowerCase()) + '</p>') +
       '<div class="tape-stages" role="img" aria-label="Stage: ' + esc(STAGES[at].name) + ', ' + (at + 1) + ' of ' + STAGES.length + '">' + leds + '</div>' +
       (!known ? '<p class="small">' + icon('lock', 14) + ' Unknown stage "' + esc(song.stage) + '" in songs.js, shown as Idea.</p>' : '') +
       '<p class="inset small"><strong>Next:</strong> ' + esc(STAGES[at].next) +

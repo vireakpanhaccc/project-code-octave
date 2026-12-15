@@ -47,6 +47,20 @@ test('missed answers come up more often, and the last answer is not repeated', (
   for (let i = 0; i < 50; i++) assert.notEqual(E.makeQuestion(m, 'intervals', 'easy', fixed(i / 50, 0), 'P8').answer, 'P8');
 });
 
+test('two-choice drills can repeat the last answer, so you cannot score by alternating', () => {
+  const m = E.emptyMemory();
+  const seen = new Set();
+  for (let i = 0; i < 20; i++) seen.add(E.makeQuestion(m, 'chords', 'easy', fixed(i / 20, 0), 'maj').answer);
+  assert.deepEqual([...seen].sort(), ['maj', 'min']);
+});
+
+test('demo scores are one shared sample: 90% on easy chords, 65% on medium intervals', () => {
+  const d = E.demoMemory();
+  assert.equal(E.accuracy(d, 'chords', 'easy').pct, 90);
+  assert.equal(E.accuracy(d, 'intervals', 'medium').pct, 65);
+  assert.notEqual(E.demoMemory(), d, 'a fresh copy each time');
+});
+
 test('grading moves boxes and keeps the last 20 answers per drill and level', () => {
   const m = E.emptyMemory();
   const q = { drill: 'chords', level: 'easy', answer: 'min' };

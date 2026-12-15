@@ -138,6 +138,9 @@
     });
   }
 
+  // today's date on this device as YYYY-MM-DD, read fresh each time (a page can stay open past midnight)
+  function todayIso() { var n = new Date(); return C.isoDay(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); }
+
   // browser storage, or null where it's blocked (some private modes and embedded previews)
   function storage() {
     try { var s = window.localStorage; s.getItem('octave-test'); return s; } catch (e) { return null; }
@@ -159,8 +162,8 @@
     });
     Object.keys(d.steps || {}).forEach(function (k) {
       // a date after today (a wrong clock, or a hand-edited value) is dropped
-      var ms = C.parseDate(d.steps[k]), n = new Date();
-      if (/^\d+-(learn|build|log|boss)$/.test(k) && !isNaN(ms) && ms <= Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) t.steps[k] = d.steps[k];
+      var ms = C.parseDate(d.steps[k]);
+      if (/^\d+-(learn|build|log|boss)$/.test(k) && !isNaN(ms) && ms <= C.parseDate(todayIso())) t.steps[k] = d.steps[k];
     });
     return t;
   }
@@ -200,7 +203,7 @@
     s.levels.forEach(function (lv) {
       C.STEPS.forEach(function (k) {
         var d = t.steps[lv.key + '-' + k];
-        if (d && !lv.steps[k].done && C.parseDate(d) <= C.parseDate(s.today)) done.push(progressLine(lv, k, d));
+        if (d && !lv.steps[k].done && C.parseDate(d) <= C.parseDate(todayIso())) done.push(progressLine(lv, k, d));
       });
       ['learn', 'build'].forEach(function (k) {
         var st = lv.steps[k], key = lv.key + '-' + k;
@@ -265,7 +268,7 @@
 
   window.OctaveUI = {
     init: init, esc: esc, icon: icon, link: link, safeUrl: safeUrl, wireCopy: wireCopy, refreshDemoExit: refreshDemoExit, ICONS: ICONS,
-    storage: storage, loadTicks: loadTicks, saveTicks: saveTicks, setTick: setTick, hasTick: hasTick, syncEarTicks: syncEarTicks, pending: pending,
+    storage: storage, todayIso: todayIso, loadTicks: loadTicks, saveTicks: saveTicks, setTick: setTick, hasTick: hasTick, syncEarTicks: syncEarTicks, pending: pending,
     led: led, levelStatus: levelStatus, stepLeds: stepLeds, nowStep: nowStep, progressLine: progressLine, WHERE: WHERE, STEP_STATE: STEP_STATE
   };
 })();

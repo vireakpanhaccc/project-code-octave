@@ -8,10 +8,10 @@
   var main = document.getElementById('main');
 
   var store = p.demo ? null : UI.storage();
-  var mem = store ? E.loadMemory(store) : E.emptyMemory();
+  var mem = p.demo ? E.demoMemory() : store ? E.loadMemory(store) : E.emptyMemory();
   var drill = E.isDrill(p.param('drill')) ? p.param('drill') : 'intervals';
   var level = E.isLevel(p.param('level')) ? p.param('level') : 'easy';
-  var q = null, answered = false, lastAnswer = null, asked = 0;
+  var q = null, answered = false, heard = false, lastAnswer = null, asked = 0; // heard: the question has been played
   var canPlay = !!(A && A.supported());
   // EQ drill sound: a short band loop (default) or pink noise; remembered in this browser, not in demo mode
   var eqSrc = 'music';
@@ -43,6 +43,7 @@
 
   function playQuestion() {
     if (!canPlay || !q) return;
+    heard = true;
     if (q.drill === 'eq') {
       A.stopAll();
       var used = playEqSrc({ boosted: false, seconds: 1.6 });
@@ -60,7 +61,7 @@
 
   function newQuestion() {
     q = E.makeQuestion(mem, drill, level, Math.random, lastAnswer);
-    answered = false;
+    answered = false; heard = false;
     asked++;
   }
 
@@ -169,9 +170,13 @@
   function answer(id) {
     if (!q) return;
     if (answered) { soundFor(id, true); return; }
+    // an answer only counts once you've heard the question
+    if (!heard) { setStatus(canPlay ? 'Press Play first, then pick an answer.' : 'This browser cannot play sound, so answers aren’t scored here.'); return; }
     q.picked = id;
     E.grade(mem, q, id);
     save();
+    // a target met now ticks its Stage 2 Learn task straight away, not on the next visit to Home
+    if (store) UI.syncEarTicks(p.state, UI.loadTicks());
     answered = true;
     lastAnswer = q.answer;
     render('ear-next');
@@ -193,7 +198,7 @@
     on('ear-play', playQuestion);
     on('ear-next', next);
     on('ear-a', function () { if (canPlay) { A.stopAll(); setStatus('A: flat.' + eqNote(playEqSrc({ boosted: false, seconds: 1.8 }))); } });
-    on('ear-b', function () { if (canPlay && q) { A.stopAll(); setStatus('B: one band boosted.' + eqNote(playEqSrc({ boosted: true, hz: q.hz, gainDb: q.gainDb, seconds: 1.8 }))); } });
+    on('ear-b', function () { if (canPlay && q) { heard = true; A.stopAll(); setStatus('B: one band boosted.' + eqNote(playEqSrc({ boosted: true, hz: q.hz, gainDb: q.gainDb, seconds: 1.8 }))); } });
     Array.prototype.forEach.call(main.querySelectorAll('[data-eqsrc]'), function (b) {
       b.addEventListener('click', function () {
         eqSrc = b.getAttribute('data-eqsrc') === 'noise' ? 'noise' : 'music';

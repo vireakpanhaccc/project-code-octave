@@ -120,4 +120,5 @@ test('if any sample fails to load, the engine stays on simple tones', async () =
   assert.equal(A.status(), 'tones');
   A.note(60, 0, 0.5);
   assert.ok(started.every(s => s.kind !== 'src'));
+  assert.ok(started.some(s => s.kind === 'osc'), 'a simple tone plays instead');
 });

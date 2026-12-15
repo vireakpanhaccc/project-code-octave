@@ -69,11 +69,22 @@
     try { st.setItem('octave-ticks', JSON.stringify(t)); } catch (e) { /* full or blocked */ }
   }
 
+  // tasks already saved in progress.js (when the page loads it): a count, a list, or a finished Learn step
+  function savedTasks(stage, n) {
+    var pr = demo ? null : window.OCTAVE_PROGRESS, out = [];
+    if (!pr || typeof pr !== 'object') return out;
+    var learnDone = (Array.isArray(pr.done) ? pr.done : []).some(function (d) { return d && String(d.level) === String(stage) && d.step === 'learn'; });
+    var v = pr.tasks && pr.tasks[stage + '-learn'];
+    for (var i = 0; i < n; i++) if (learnDone || (Array.isArray(v) ? v.indexOf(i) >= 0 : i < Math.floor(Number(v) || 0))) out.push(i);
+    return out;
+  }
+
   // a task list whose lights come on as the page notices you doing each task.
-  // Ticks are saved for the Stage page, and ones saved earlier show as done.
+  // Ticks are saved for the Stage page; ones saved earlier (here or in progress.js) show as done.
   function tasks(el, list, stage) {
-    if (!el) return { tick: function () {} };
-    var before = demo ? [] : (readTicks().sets[stage + '-learn'] || []);
+    if (!el) return { tick: function () {}, was: function () { return false; } };
+    var mine = demo ? [] : readTicks().sets[stage + '-learn'];
+    var before = (Array.isArray(mine) ? mine : []).concat(savedTasks(stage, list.length));
     el.innerHTML = '<h2 class="lbl">This page’s tasks</h2><ul class="checks">' + list.map(function (t, i) {
       var was = before.indexOf(i) >= 0;
       return '<li data-t="' + i + '"><span class="led' + (was ? ' green' : '') + '" aria-hidden="true"></span><span>' + esc(t) +
@@ -86,7 +97,8 @@
         li.querySelector('.led').classList.add('green');
         li.querySelector('[data-sr]').textContent = ' (done)';
         saveLearnTick(stage, i);
-      }
+      },
+      was: function (i) { return before.indexOf(i) >= 0; }
     };
   }
 

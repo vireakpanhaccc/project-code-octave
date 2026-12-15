@@ -83,6 +83,15 @@
     return mem;
   }
 
+  // sample scores for ?demo, the same on Home and in the Ear gym
+  function demoMemory() {
+    var m = emptyMemory();
+    function h(right) { var a = []; for (var i = 0; i < WINDOW; i++) a.push(i < right ? 1 : 0); return a; }
+    m.history['intervals:medium'] = h(13);
+    m.history['chords:easy'] = h(18);
+    return m;
+  }
+
   function saveMemory(storage, mem) {
     try { storage.setItem(STORE_KEY, JSON.stringify(mem)); return true; } catch (e) { return false; }
   }
@@ -92,9 +101,10 @@
     return b >= 1 && b <= 5 ? b : 1;
   }
 
-  // weighted pick: lower boxes come up more often; avoid repeating the last answer when there is a choice
+  // weighted pick: lower boxes come up more often. With 4 or more answers the last one isn't repeated;
+  // with 2 or 3 it can be, or you could score by ruling out the last answer instead of listening.
   function pick(mem, drill, ids, rand, last) {
-    var weights = ids.map(function (id) { return id === last && ids.length > 1 ? 0 : WEIGHT[box(mem, drill, id)]; });
+    var weights = ids.map(function (id) { return id === last && ids.length >= 4 ? 0 : WEIGHT[box(mem, drill, id)]; });
     var total = weights.reduce(function (s, w) { return s + w; }, 0);
     var r = rand() * total;
     for (var i = 0; i < ids.length; i++) {
@@ -149,7 +159,7 @@
 
   var api = {
     INTERVALS: INTERVALS, CHORDS: CHORDS, BANDS: BANDS, DRILLS: DRILLS, LEVELS: LEVELS, TARGETS: TARGETS, WINDOW: WINDOW, STORE_KEY: STORE_KEY,
-    item: item, isDrill: isDrill, isLevel: isLevel, emptyMemory: emptyMemory, loadMemory: loadMemory, saveMemory: saveMemory,
+    item: item, isDrill: isDrill, isLevel: isLevel, emptyMemory: emptyMemory, demoMemory: demoMemory, loadMemory: loadMemory, saveMemory: saveMemory,
     box: box, makeQuestion: makeQuestion, grade: grade, accuracy: accuracy, targets: targets
   };
   root.OctaveEar = api;

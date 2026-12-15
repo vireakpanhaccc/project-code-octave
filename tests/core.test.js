@@ -66,6 +66,19 @@ test('a boss line alone does not clear a stage, and steps must come in order to 
   assert.equal(s.events[0].title, 'Beat the boss: The Blank Session');
 });
 
+test('a stage is cleared on the date of its last step, and the feed marks the clear on that step', () => {
+  const s = run([
+    { level: 0, step: 'boss', date: '2026-12-10' },
+    { level: 0, step: 'learn', date: '2026-12-08' },
+    { level: 0, step: 'build', date: '2026-12-09' },
+    { level: 0, step: 'log', date: '2026-12-12' }
+  ]);
+  assert.equal(s.levels[0].clearedDate, '2026-12-12');
+  assert.equal(s.badges.find(b => b.name === 'Studio Open').date, '2026-12-12');
+  assert.equal(s.events[0].title, 'Cleared Stage 0: ' + STAGES[0].title);
+  assert.equal(s.events[1].title, 'Beat the boss: The Blank Session');
+});
+
 test('bad lines are skipped and reported: unknown stage or step, bad or future dates', () => {
   const s = run([
     { level: 42, step: 'learn', date: '2026-12-01' },

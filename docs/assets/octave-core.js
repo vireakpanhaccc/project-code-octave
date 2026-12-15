@@ -77,7 +77,7 @@
         pass: (src.boss && src.boss.pass) || 4,
         check: (src.boss && src.boss.check) || ''
       },
-      steps: {}, topicsDone: 0, topicTicked: [], xpTotal: 0, xpEarned: 0, cleared: false, clearedDate: null,
+      steps: {}, topicsDone: 0, topicTicked: [], xpTotal: 0, xpEarned: 0, cleared: false, clearedDate: null, clearStep: null,
       unlocked: false, state: 'locked', current: false, src: src
     };
     STEPS.forEach(function (k) {
@@ -90,7 +90,7 @@
         tasks: k === 'learn' || k === 'build' ? (def.tasks || []).slice() : [],
         prompts: k === 'log' ? (def.prompts || DEFAULT_PROMPTS).slice() : [],
         page: def.page || null, folder: def.folder || null,
-        done: false, date: null, ms: NaN, tasksDone: 0, ticked: [], state: 'locked'
+        done: false, date: null, ms: NaN, order: -1, tasksDone: 0, ticked: [], state: 'locked'
       };
       lv.xpTotal += xp;
     });
@@ -114,7 +114,7 @@
       var ms = parseDate(d && d.date);
       if (!lv || !st || isNaN(ms) || ms > todayMs) { problems.push(i); return; }
       if (st.done) return;
-      st.done = true; st.date = d.date; st.ms = ms;
+      st.done = true; st.date = d.date; st.ms = ms; st.order = i;
       lv.xpEarned += st.xp;
       events.push({ level: lv, step: d.step, date: d.date, ms: ms, xp: st.xp, order: i });
     });
@@ -129,7 +129,12 @@
         st.tasksDone = count(st.ticked);
       });
       lv.cleared = STEPS.every(function (k) { return lv.steps[k].done; });
-      if (lv.cleared) lv.clearedDate = lv.steps.boss.date;
+      // a stage is cleared on the day of its last step, whichever step that was
+      if (lv.cleared) {
+        var last = null;
+        STEPS.forEach(function (k) { var st = lv.steps[k]; if (!last || st.ms > last.ms || (st.ms === last.ms && st.order > last.order)) last = st; });
+        lv.clearedDate = last.date; lv.clearStep = last.key;
+      }
       lv.topicTicked = tickList(lv.cleared ? lv.topics.length : ticks[lv.key + '-topics'], lv.topics.length);
       lv.topicsDone = count(lv.topicTicked);
     });
@@ -211,7 +216,8 @@
       var st = e.level.steps[e.step];
       return {
         level: e.level, step: e.step, date: e.date, xp: e.xp,
-        title: e.step === 'boss' ? (e.level.cleared ? 'Cleared ' + levelName(e.level) + ': ' + e.level.title : 'Beat the boss: ' + e.level.boss.name)
+        title: e.level.clearStep === e.step ? 'Cleared ' + levelName(e.level) + ': ' + e.level.title
+          : e.step === 'boss' ? 'Beat the boss: ' + e.level.boss.name
           : st.title === st.name ? 'Finished ' + st.name + ' for ' + levelName(e.level)
           : 'Finished ' + st.name + ': ' + st.title,
         when: relDay(e.ms, todayMs)

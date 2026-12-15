@@ -94,7 +94,11 @@
       limiter.connect(ctx.destination);
       waitingForContext.splice(0).forEach(function (decode) { decode(ctx); });
     }
-    if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    // iOS can leave the context 'interrupted' (after a call or Siri), not only 'suspended'
+    if (ctx.state !== 'running' && ctx.state !== 'closed' && ctx.resume) {
+      var r = ctx.resume();
+      if (r && r.catch) r.catch(function () { /* still blocked: the next tap tries again */ });
+    }
     return ctx;
   }
 

@@ -74,7 +74,9 @@
       '<span class="lbl">' + esc(C.levelName(cur)) + ' · ' + esc(cur.branch || '') + '</span>' +
       '<h2 id="now-h">' + esc(cur.title) + '</h2>' +
       (st ? '<p class="small"><strong>Now: ' + esc(st.name) + (st.title !== st.name ? ' · ' + esc(st.title) : '') + '</strong><br><span class="muted">' + st.xp + ' XP · ' + esc(UI.WHERE[st.key]) + '</span></p>' : '') +
-      UI.stepLeds(cur) + '</div></div>' + unsaved(cur) + '</section>';
+      UI.stepLeds(cur) + '</div></div>' +
+      ((cur.src.phase || 1) > 1 && st && st.key === 'learn' ? '<p class="small inset">You’ve finished every stage that’s ready. ' + esc(C.levelName(cur)) + ' opens when Phase ' + cur.src.phase + ' ships. Until then, keep your ears sharp in the Ear gym and keep writing songs.</p>' : '') +
+      unsaved(cur) + '</section>';
   }
 
   // ticks waiting to be copied into progress.js
@@ -102,12 +104,7 @@
   // ---- Ear gym quick pads (scores live in this browser only)
   function earMemory() {
     if (!E) return null;
-    if (!p.demo) return E.loadMemory(UI.storage());
-    var m = E.emptyMemory();
-    function h(right, total) { var a = []; for (var i = 0; i < total; i++) a.push(i < right ? 1 : 0); return a; }
-    m.history['intervals:medium'] = h(13, 20);
-    m.history['chords:easy'] = h(18, 20);
-    return m;
+    return p.demo ? E.demoMemory() : E.loadMemory(UI.storage());
   }
   function earPads() {
     var mem = earMemory();
@@ -139,18 +136,20 @@
   // ---- songs summary
   var SONG_STAGES = ['idea', 'demo', 'recorded', 'mixed', 'mastered', 'released'];
   function songs() {
-    var list = p.songs.filter(function (x) { return x && x.title; });
+    // same rules as the Songs page: a title is required, and an unknown stage counts as idea
+    var list = p.songs.filter(function (x) { return x && typeof x.title === 'string' && x.title; });
+    function stageOf(x) { return SONG_STAGES.indexOf(x.stage) >= 0 ? x.stage : 'idea'; }
     var head = '<div class="between"><h2 id="songs-h" class="lbl">Songs</h2><a class="link small" href="' + esc(link('songs.html')) + '">All songs</a></div>';
     if (!list.length) {
       return '<section class="module" aria-labelledby="songs-h">' + head + '<p class="small">No songs yet. Your first idea goes in <code>songs.js</code>; the Songs page has a template.</p></section>';
     }
     var counts = SONG_STAGES.map(function (k) {
-      var n = list.filter(function (x) { return x.stage === k; }).length;
+      var n = list.filter(function (x) { return stageOf(x) === k; }).length;
       return n ? n + ' ' + k : '';
     }).filter(Boolean).join(' · ');
-    var open = list.filter(function (x) { return x.stage !== 'released'; }).slice(0, 2);
+    var open = list.filter(function (x) { return stageOf(x) !== 'released'; }).slice(0, 2);
     var rows = open.map(function (x) {
-      var i = Math.max(0, SONG_STAGES.indexOf(x.stage));
+      var i = SONG_STAGES.indexOf(stageOf(x));
       return '<li class="between inset"><span><strong>' + esc(x.title) + '</strong><br><span class="small muted">' + esc(x.genre || '') + '</span></span>' +
         '<span class="status lbl">' + UI.led('accent') + esc(SONG_STAGES[i]) + '</span></li>';
     }).join('');
